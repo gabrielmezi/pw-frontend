@@ -1,0 +1,23 @@
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --color-primary: #1F4E79;
+  --color-primary-dark: #163A5A;
+  --color-primary-soft: #E7EFF6;
+  --color-accent: #D2601A;
+  --color-background: #F4F6F8;
+  --color-border: #D6DEE5;
+  --color-ink: #141C24;
+  --color-muted: #5F6C78;
+  --color-success: #1E7F4D;
+  --color-warning: #B7791F;
+  --color-danger: #B4322B;
+  --color-info: #3B6FA8;
+  --radius-sm: 4px;
+}
