@@ -1,12 +1,10 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: {
-    port: 6767,
-    strictPort: true,
-  },
+  // Ruta base para GitHub Pages: https://gabrielmezi.github.io/pw-frontend/
+  base: "/pw-frontend/",
 })

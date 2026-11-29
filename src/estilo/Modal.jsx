@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import Boton from "./Boton";
 export default function Modal({ titulo, children, compacto = false, volverTo = "/" }) {
   const navigate = useNavigate();

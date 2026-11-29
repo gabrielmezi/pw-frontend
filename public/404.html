@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mesa de Ayuda · Ulima</title>
+    <script>
+      // Fallback SPA para GitHub Pages: GitHub sirve este archivo cuando la ruta
+      // no existe (ej. /pw-frontend/tickets/5). Guardamos la URL pedida y
+      // volvemos a la raíz de la app; index.html la restaura antes de cargar React.
+      sessionStorage.redirect = location.href;
+      location.replace("/pw-frontend/");
+    </script>
+  </head>
+  <body></body>
+</html>

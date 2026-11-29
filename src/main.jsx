@@ -1,14 +1,16 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import "./estilo/estilo.css";
-import App from "./App.jsx";
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import './index.css'
+import App from './App.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
 
-export default function main() {
-  return (
-    <StrictMode>
-      <App />
-    </StrictMode>
-  );
-}
-
-createRoot(document.getElementById("root")).render(main());
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter basename="/pw-frontend">
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </BrowserRouter>
+  </StrictMode>,
+)
