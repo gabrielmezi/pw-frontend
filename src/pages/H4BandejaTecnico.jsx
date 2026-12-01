@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Boton from "../estilo/Boton";
 import Selector from "../estilo/Selector";
 import Etiqueta from "../estilo/Etiqueta";
@@ -20,7 +20,13 @@ export default function H4BandejaTecnico() {
   const [especialidades, setEspecialidades] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const [filtro, setFiltro] = useState("todos");
+  // Filtro en la URL (?filtro=atencion|resueltos|criticos|plazo|hoy): lo usan también
+  // los accesos "En atención" y "Resueltos hoy" del menú lateral
+  const [params, setParams] = useSearchParams();
+  const filtro = params.get("filtro") ?? "todos";
+  function setFiltro(valor) {
+    setParams(valor === "todos" ? {} : { filtro: valor }, { replace: true });
+  }
   const [orden, setOrden] = useState("Prioridad y plazo");
 
   useEffect(() => {
@@ -47,11 +53,15 @@ export default function H4BandejaTecnico() {
 
   const criticos = tickets.filter((t) => t.prioridad === "CRITICA" && esActivo(t));
   const deHoy = tickets.filter((t) => esHoy(t.fechaCreacion));
+  const enAtencion = tickets.filter((t) => t.estado === "EN_ATENCION");
+  // Cerrados hoy: estado CERRADO y fechaCierre de hoy (mismo criterio que el contador del menú)
+  const resueltosHoy = tickets.filter((t) => t.estado === "CERRADO" && esHoy(t.fechaCierre));
   // En curso y pasado su tiempo esperado según la prioridad (2 h / 8 h / 24 h / 72 h)
   const atrasados = tickets.filter(fueraDePlazo);
   const cuenta = (...estados) => tickets.filter((t) => estados.includes(t.estado)).length;
 
-  const visibles = (filtro === "criticos" ? criticos : filtro === "hoy" ? deHoy : filtro === "plazo" ? atrasados : tickets)
+  const porFiltro = { criticos, hoy: deHoy, plazo: atrasados, atencion: enAtencion, resueltos: resueltosHoy };
+  const visibles = (porFiltro[filtro] ?? tickets)
     .slice()
     .sort((a, b) =>
       orden === "Antigüedad"
@@ -70,7 +80,8 @@ export default function H4BandejaTecnico() {
   }
 
   return (
-    <TecnicoLayout pagina="bandeja">
+    // El menú lateral marca "En atención" / "Resueltos hoy" cuando ese filtro está activo
+    <TecnicoLayout pagina={filtro === "atencion" ? "atencion" : filtro === "resueltos" ? "resueltos" : "bandeja"}>
       <TituloPagina
         titulo="Mi bandeja"
         descripcion={`${usuario.nombre} · ${especialidades.join(" y ") || "sin categorías"} · ${tickets.length} tickets asignados`}
@@ -85,9 +96,11 @@ export default function H4BandejaTecnico() {
         onChange={(e) => tituloDelCampo(e.target) === "Orden" && setOrden(e.target.value)}
       >
         <Boton variante={filtro === "todos" ? "primario" : "secundario"} onClick={() => setFiltro("todos")}>Todos ({tickets.length})</Boton>
+        <Boton variante={filtro === "atencion" ? "primario" : "secundario"} onClick={() => setFiltro("atencion")}>En atención ({enAtencion.length})</Boton>
         <Boton variante={filtro === "criticos" ? "primario" : "secundario"} onClick={() => setFiltro("criticos")}>Solo críticos ({criticos.length})</Boton>
         <Boton variante={filtro === "plazo" ? "primario" : "secundario"} onClick={() => setFiltro("plazo")}>Fuera de plazo ({atrasados.length})</Boton>
-        <Boton variante={filtro === "hoy" ? "primario" : "secundario"} onClick={() => setFiltro("hoy")}>Hoy</Boton>
+        <Boton variante={filtro === "hoy" ? "primario" : "secundario"} onClick={() => setFiltro("hoy")}>Registrados hoy ({deHoy.length})</Boton>
+        <Boton variante={filtro === "resueltos" ? "primario" : "secundario"} onClick={() => setFiltro("resueltos")}>Resueltos hoy ({resueltosHoy.length})</Boton>
         <div className="ml-auto"><Selector titulo="Orden">
           <option>Prioridad y plazo</option>
           <option>Antigüedad</option>
@@ -109,13 +122,13 @@ export default function H4BandejaTecnico() {
         </thead>
         <tbody>
           {cargando && (
-            <tr><td colSpan={9}>Cargando bandeja…</td></tr>
+            <tr><td colSpan={9} className="text-muted">Cargando bandeja…</td></tr>
           )}
           {error && (
             <tr><td colSpan={9} className="text-danger">{error}</td></tr>
           )}
           {!cargando && !error && visibles.length === 0 && (
-            <tr><td colSpan={9}>No hay tickets para este filtro.</td></tr>
+            <tr><td colSpan={9} className="text-muted">No hay tickets para este filtro.</td></tr>
           )}
           {visibles.map((t) => (
             <tr key={t.id}>

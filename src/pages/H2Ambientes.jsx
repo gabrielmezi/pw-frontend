@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import SupervisorLayout from "../components/SupervisorLayout"
+import Boton from "../estilo/Boton";
+import Aviso from "../estilo/Aviso";
+import Tabla from "../estilo/Tabla";
+import Paginacion from "../estilo/Paginacion";
+import TituloPagina from "../estilo/TituloPagina";
+import SupervisorLayout from "../components/SupervisorLayout";
 import { getAmbientes, getTickets } from "../services/api";
 import { esActivo, paginar, totalPaginas } from "../services/utilidades";
 
@@ -40,72 +45,52 @@ export default function H2Ambientes() {
   const paginas = totalPaginas(visibles.length);
   const actual = Math.min(pagina, paginas);
   const filasPagina = paginar(visibles, actual);
-    return (
-        <SupervisorLayout pagina="ambientes">
-            <div>
-                <p className="text-2xl font-bold">Sedes y ambientes</p>
-                <div className="flex items-center">
-                    <p className="text-sm text-gray-500">{ambientes.length} ambientes registrados en el Campus Monterrico</p>
-                    <button type="button" onClick={() => navigate("/h2/nuevo-ambiente")}
-                        className="text-sm  ml-[630px] text-white bg-[#163A5A] rounded-md shadow-md py-2 w-[150px] border border-[#3B6FA8] hover:bg-blue-200 hover:text-black" id="NuevoAmbiente">Nuevo ambiente</button>
-                </div>
-
-                <div className="mt-2 flex items-center">
-                    <input className="bg-white text-gray-500 border border-gray-300 rounded-md text-sm shadow-sm p-2 w-[250px]"
-                        type="text" placeholder="Buscar por nombre o ubicación" id="Buscar"
-                        value={busqueda} onChange={(e) => { setBusqueda(e.target.value); setPagina(1); }} />
-                </div>
-
-                <div className="mt-4 bg-white rounded-md border border-gray-200 w-[1100px]">
-
-                    <div className="flex items-center p-3 border-b border-gray-200 text-xs text-gray-500 font-bold bg-[#F8FAFC]">
-                        <p className="w-[120px]">NOMBRE</p>
-                        <p className="w-[120px]">UBICACIÓN</p>
-                        <p className="w-[150px]">TICKETS ABIERTOS</p>
-                    </div>
-
-                    <div className="text-sm">
-                        {cargando && (
-                            <div className="flex items-center p-3">
-                                <p className="text-gray-500">Cargando ambientes…</p>
-                            </div>
-                        )}
-                        {error && (
-                            <div className="flex items-center p-3">
-                                <p className="text-[#B4322B]">{error}</p>
-                            </div>
-                        )}
-                        {!cargando && !error && visibles.length === 0 && (
-                            <div className="flex items-center p-3">
-                                <p className="text-gray-500">No hay ambientes que coincidan con la búsqueda.</p>
-                            </div>
-                        )}
-                        {filasPagina.map((a) => (
-                            <div key={a.id} className="flex items-center p-3">
-                                <p className="w-[120px] font-bold text-[#163A5A]">{a.nombre}</p>
-                                <p className="w-[120px]">{a.ubicacion ?? "—"}</p>
-                                <p className="w-[150px]">{abiertosDe(a.id)}</p>
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="flex items-center p-3 border-t border-gray-200">
-                        <p className="text-xs text-gray-500">Mostrando {filasPagina.length} de {visibles.length} ambientes</p>
-
-                        <div className="ml-[530px] flex items-center">
-                            <button type="button" disabled={actual === 1} onClick={() => setPagina(actual - 1)} className="px-3 py-1 text-xs border border-gray-300 rounded bg-white text-gray-500">Anterior</button>
-                            {Array.from({ length: paginas }, (_, i) => i + 1).map((n) => (
-                                <button key={n} type="button" onClick={() => setPagina(n)}
-                                    className={n === actual
-                                        ? "ml-2 px-3 py-1 text-xs border border-[#163A5A] bg-[#163A5A] text-white rounded"
-                                        : "ml-2 px-3 py-1 text-xs border border-gray-300 rounded bg-white text-gray-500"}>{n}</button>
-                            ))}
-                            <button type="button" disabled={actual === paginas} onClick={() => setPagina(actual + 1)}
-                                className="ml-2 px-3 py-1 text-xs border border-gray-300 rounded bg-white text-gray-600">Siguiente</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </SupervisorLayout>
-    );
+  return (
+    <SupervisorLayout pagina="ambientes">
+      <TituloPagina
+        titulo="Sedes y ambientes"
+        descripcion={`${ambientes.length} ambientes registrados en el Campus Monterrico`}
+      >
+        <Boton variante="primario" onClick={() => navigate("/h2/nuevo-ambiente")}>Nuevo ambiente</Boton>
+      </TituloPagina>
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <input
+          className="h-10 w-full rounded-sm border border-border bg-white px-3 text-[13px] placeholder:text-muted sm:w-80"
+          type="text"
+          placeholder="Buscar por nombre o ubicación"
+          aria-label="Buscar por nombre o ubicación"
+          value={busqueda}
+          onChange={(e) => { setBusqueda(e.target.value); setPagina(1); }}
+        />
+      </div>
+      {error && <div className="mb-4"><Aviso tono="danger">{error}</Aviso></div>}
+      <Tabla titulo="Ambientes">
+        <thead>
+          <tr>
+            <th scope="col">NOMBRE</th>
+            <th scope="col">UBICACIÓN</th>
+            <th scope="col">TICKETS ABIERTOS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {cargando && (
+            <tr><td colSpan={3} className="text-muted">Cargando ambientes…</td></tr>
+          )}
+          {!cargando && !error && visibles.length === 0 && (
+            <tr><td colSpan={3} className="text-muted">No hay ambientes que coincidan con la búsqueda.</td></tr>
+          )}
+          {filasPagina.map((a) => (
+            <tr key={a.id}>
+              <td className="font-mono text-primary">{a.nombre}</td>
+              <td>{a.ubicacion ?? "—"}</td>
+              <td>{abiertosDe(a.id)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Tabla>
+      <Paginacion pagina={actual} paginas={paginas} onCambiar={setPagina}>
+        Mostrando {filasPagina.length} de {visibles.length} ambientes
+      </Paginacion>
+    </SupervisorLayout>
+  );
 }

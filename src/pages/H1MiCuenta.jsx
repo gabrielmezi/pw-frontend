@@ -74,7 +74,7 @@ export default function H1MiCuenta() {
   }, [sesion.id, sesion.rol]);
 
   const Layout = LAYOUT_POR_ROL[sesion.rol] ?? UsuarioLayout;
-  const pagina = sesion.rol === "ADMIN" ? "" : "cuenta";
+  const pagina = "cuenta";
 
   if (cargando || error) {
     return (
@@ -188,7 +188,7 @@ export default function H1MiCuenta() {
               <Campo titulo="CONFIRMAR" tipo="password" valor="" />
             </div>
             {avisoClave && <Aviso tono="warning">{avisoClave}</Aviso>}
-            <Boton variante="primario" onClick={() => setAvisoClave("Función no disponible en esta versión. Contacta a soporte.")}>Actualizar contraseña</Boton>
+            <Boton variante="primario" onClick={() => setAvisoClave("Función no disponible en esta versión. Contacta a soporte: soporte.campus@ulima.edu.pe")}>Actualizar contraseña</Boton>
           </div>
         </Tarjeta>
         <aside className="space-y-6">

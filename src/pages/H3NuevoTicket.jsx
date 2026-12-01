@@ -57,7 +57,6 @@ export default function H3NuevoTicket() {
   function alCambiar(e) {
     const titulo = tituloDelCampo(e.target);
     if (titulo === "CATEGORÍA") setIdCategoria(e.target.value);
-    if (titulo === "AMBIENTE") setTextoAmbiente(e.target.value);
     if (titulo === "DESCRIPCIÓN") setLargoDescripcion(e.target.value.length);
   }
 
@@ -74,7 +73,7 @@ export default function H3NuevoTicket() {
       : ambiente
         ? `${ambiente.nombre} · ${ambiente.ubicacion ?? ""}`
         : ambientes.length
-          ? `Escribe el ambiente. Disponibles: ${ambientes.map((a) => a.nombre).join(", ")}`
+          ? "Escribe el código o la ubicación y elige de la lista (opcional)."
           : "No hay ambientes registrados.";
   // Aviso de posible duplicado: mismo ambiente y categoría con un ticket en curso
   const duplicado =
@@ -90,7 +89,7 @@ export default function H3NuevoTicket() {
       return;
     }
     if (textoAmbiente.trim() && !ambiente) {
-      setError("No encontramos ese ambiente. Revisa el código.");
+      setError("No encontramos ese ambiente. Elígelo de la lista.");
       return;
     }
     setEnviando(true);
@@ -160,6 +159,9 @@ export default function H3NuevoTicket() {
                 <BuscadorAmbiente
                   valor=""
                   ayuda={ayudaAmbiente}
+                  opciones={ambientes}
+                  onCambiar={setTextoAmbiente}
+                  deshabilitado={cargando || Boolean(errorCatalogo)}
                 />
                 <PrioridadSugerida
                   prioridad= "Media"

@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Boton from "../estilo/Boton";
+import Aviso from "../estilo/Aviso";
+import Modal from "../estilo/Modal";
 import { crearAmbiente } from "../services/api";
 
 export default function H2NuevoAmbiente() {
@@ -26,32 +29,26 @@ export default function H2NuevoAmbiente() {
     }
   }
 
+  // Campos controlados con el mismo estilo que Campo de estilo/
+  const claseCampo = "min-h-10 w-full rounded-sm border border-border bg-white px-3 py-2 text-[15px] text-ink";
+
   return (
-    <div className="flex items-center ml-[550px] mt-[200px] bg-[#F4F6F8]">
-      <div>
-        <p className="text-xs text-gray-500 font-bold">MODAL · NUEVO AMBIENTE</p>
-        <div className="mt-4 flex bg-white border-l border-r border-t shadow-md border-[#D6DEE5] p-2 rounded-sm">
-          <div>
-            <p className="text-xl font-bold">Nuevo ambiente</p>
-            <p className="mt-2 text-xs text-gray-500 font-bold">NOMBRE</p>
-            <input className="mt-4 border border-gray-300 p-2 rounded-sm" placeholder="Nombre" id="Nombre" type="text"
-              value={nombre} onChange={(e) => setNombre(e.target.value)} />
-            <p className="mt-4 text-xs text-gray-500 font-bold">UBICACIÓN</p>
-            <input className="mt-2 border border-gray-300 p-2 rounded-sm" placeholder="Ubicación" id="Ubicación" type="text"
-              value={ubicacion} onChange={(e) => setUbicacion(e.target.value)} />
-            {error && <p className="mt-2 text-xs text-[#B4322B]">{error}</p>}
-
-          </div>
-
-        </div>
-
-        <div className="flex bg-white border-l border-r border-b border-md border-[#D6DEE5] shadow-md p-2 rounded-sm">
-          <button type="button" onClick={() => navigate("/h2/ambientes")}
-          className="ml-[150px] font-bold text-[#22537D] border border-[#22537D] rounded-md px-3 py-[5px] hover:text-[#1A4264] hover:bg-[#F0F4F8] hover:border-[#1A4264]" id="Cancelar">Cancelar</button>
-          <button type="button" onClick={guardar} disabled={enviando} className="ml-2 text-white bg-[#22537D] border border-[#22537D] rounded-md px-3 py-[5px] hover:text-white hover:bg-[#1A4264] hover:border-[#1A4264]" id="GuardarAmbiente">{enviando ? "Guardando…" : "Guardar ambiente"}</button>
-
-        </div>
+    <Modal volverTo="/h2/ambientes" titulo="Nuevo ambiente">
+      <div className="space-y-5">
+        <label className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
+          <span>NOMBRE</span>
+          <input className={claseCampo} placeholder="A-201" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+        </label>
+        <label className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
+          <span>UBICACIÓN</span>
+          <input className={claseCampo} placeholder="Pabellón A · 2.º piso" type="text" value={ubicacion} onChange={(e) => setUbicacion(e.target.value)} />
+        </label>
       </div>
-    </div>
+      {error && <Aviso tono="danger">{error}</Aviso>}
+      <div data-acciones className="flex flex-wrap items-center justify-end gap-3">
+        <Boton variante="secundario" onClick={() => navigate("/h2/ambientes")}>Cancelar</Boton>
+        <Boton variante="primario" onClick={guardar} disabled={enviando}>{enviando ? "Guardando…" : "Guardar ambiente"}</Boton>
+      </div>
+    </Modal>
   );
 }

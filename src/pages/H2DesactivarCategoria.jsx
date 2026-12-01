@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import Boton from "../estilo/Boton";
+import Aviso from "../estilo/Aviso";
+import Modal from "../estilo/Modal";
 import { desactivarCategoria, getCategoria, getTickets } from "../services/api";
 import { esActivo } from "../services/utilidades";
 
@@ -46,30 +49,21 @@ export default function H2DesactivarCategoria() {
   }
 
   return (
-    <div className="flex items-center ml-[550px] mt-[200px] bg-[#F4F6F8]">
-      <div className="bg-white p-4 border border-gray-300 shadow-md rounded-sm">
-        <div>
-          <p className="text-2xl font-bold">Desactivar {categoria ? categoria.nombre : "categoría"}</p>
-          {cargando && id && <p className="mt-4 w-[500px]">Cargando…</p>}
-          {categoria && (
-            <div className="mt-4 bg-yellow-100 border border-[#B7791F] text-[#B7791F] p-2 w-[500px]">
-              <p>
-                {abiertos > 0
-                  ? `Esta categoría tiene ${abiertos} tickets abiertos. Los tickets en curso continuarán su atención.`
-                  : "Esta categoría no tiene tickets abiertos."}
-              </p>
-            </div>
-          )}
-          <p className="mt-4 w-[500px]">Al desactivarla, la comunidad no podrá registrar nuevos tickets en esta categoría.</p>
-          {error && <p className="mt-4 w-[500px] text-[#B4322B]">{error}</p>}
-        </div>
-
-        <button type="button" onClick={() => navigate("/h2/categorias")}
-          className="mt-4 font-bold text-[#22537D] border border-[#22537D] rounded-sm px-3 py-[10px] hover:text-[#1A4264] hover:bg-[#F0F4F8] hover:border-[#1A4264]" id="Cancelar">Cancelar</button>
-
-        <button type="button" onClick={desactivar} disabled={!categoria || enviando} className="ml-4 text-white bg-[#B4322B] px-3 py-[10px] rounded-sm hover:bg-red-800">{enviando ? "Desactivando…" : "Desactivar Categoría"}</button>
-
+    <Modal volverTo="/h2/categorias" titulo={`Desactivar ${categoria ? categoria.nombre : "categoría"}`}>
+      {cargando && id && <p className="text-[13px] text-muted">Cargando categoría…</p>}
+      {categoria && (
+        <Aviso tono="warning">
+          {abiertos > 0
+            ? `Esta categoría tiene ${abiertos} tickets abiertos. Los tickets en curso continuarán su atención.`
+            : "Esta categoría no tiene tickets abiertos."}
+        </Aviso>
+      )}
+      <p className="text-[13px]">Al desactivarla, la comunidad no podrá registrar nuevos tickets en esta categoría.</p>
+      {error && <Aviso tono="danger">{error}</Aviso>}
+      <div data-acciones className="flex flex-wrap items-center justify-end gap-3">
+        <Boton variante="secundario" onClick={() => navigate("/h2/categorias")}>Cancelar</Boton>
+        <Boton variante="peligro" onClick={desactivar} disabled={!categoria || enviando}>{enviando ? "Desactivando…" : "Desactivar categoría"}</Boton>
       </div>
-    </div>
+    </Modal>
   );
 }

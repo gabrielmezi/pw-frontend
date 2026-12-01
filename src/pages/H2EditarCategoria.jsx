@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import SupervisorLayout from "../components/SupervisorLayout"
+import Boton from "../estilo/Boton";
+import Aviso from "../estilo/Aviso";
+import Tarjeta from "../estilo/Tarjeta";
+import TituloPagina from "../estilo/TituloPagina";
+import SupervisorLayout from "../components/SupervisorLayout";
 import { actualizarCategoria, crearCategoria, getCategoria } from "../services/api";
 
 // Sin ?id crea una categoría (POST); con ?id edita la existente (PUT)
@@ -56,59 +60,52 @@ export default function H2EditarCategoria() {
     }
   }
 
-  const titulo = id ? "Editar categoría" : "Nueva subcategoría";
+  const titulo = id ? "Editar categoría" : "Nueva categoría";
+  // Campos controlados con el mismo estilo que Campo / AreaTexto de estilo/
+  const claseCampo = "w-full rounded-sm border border-border bg-white px-3 py-2 text-[15px] text-ink";
 
   return (
     <SupervisorLayout pagina="categorias">
-      <div className="flex items-center">
-        <div>
-          <div className="flex items-center">
-            <p className="text-sm text-gray-500">Categorias ·</p>
-            <p className="ml-2 text-sm">{titulo}</p>
-          </div>
-
-          <h1 className="mt-4 text-2xl font-bold">{titulo}</h1>
-          {cargando && <p className="mt-2 text-xs text-gray-500">Cargando categoría…</p>}
-
-          <div className="flex mt-8 w-[800px] p-4 bg-white border-x border-t border-gray-300 rounded-sm shadow-md">
-            <div>
-              <p className="text-xs text-gray-500">NOMBRE</p>
-              <input
-                className="mt-2 text-sm border border-gray-300 focus:outline-none focus:placeholder-transparent w-[300px] p-2"
-                type="text" placeholder="Escriba su nombre" id="Nombre"
-                value={nombre} onChange={(e) => setNombre(e.target.value)} />
-              {errorNombre && <p className="mt-2 text-xs text-[#B4322B] ">El nombre es obligatorio.</p>}
-            </div>
-
-
-          </div>
-
-          <div className="bg-white border-x border-b border-gray-300 shadow-md rounded-sm p-4">
-            <p className="text-xs text-gray-500">DESCRIPCIÓN</p>
+      <TituloPagina titulo={titulo} descripcion={`Categorías · ${titulo}`}></TituloPagina>
+      <div className="max-w-3xl">
+        <Tarjeta titulo="Datos de la categoría">
+          {cargando && <p className="text-[13px] text-muted">Cargando categoría…</p>}
+          <label className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
+            <span>NOMBRE</span>
             <input
-              className="mt-2 text-sm border border-gray-300 focus:outline-none focus:placeholder-transparent w-[750px] h-[100px]"
-              type="text" placeholder="Descripción" id="Descripción" maxLength={240}
-              value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
-            <p className="mt-2 text-xs text-gray-500">Se muestra al usuario al elegir la subcategoría. Máximo 240 caracteres
-            </p>
-
-            <div className="mt-4 flex items-center">
-              <input className="border border-gray-500 rounded-sm w-[15px] h-[15px]" id="CategoríaActiva" type="checkbox"
-                checked={activa} onChange={(e) => setActiva(e.target.checked)} />
-              <p className="ml-2 text-xs">Categoría activa · disponible al registrar tickets</p>
-            </div>
-            {error && <p className="mt-2 text-xs text-[#B4322B] ">{error}</p>}
-            <button type="button" onClick={guardar} disabled={guardando || cargando}
-              className="mt-4 text-sm text-white bg-[#163A5A] rounded-md shadow-md py-2 w-[150px] border border-[#3B6FA8] hover:bg-blue-200 hover:text-black"
-              id="GuardarCategoría">{guardando ? "Guardando…" : "Guardar Categoría"}</button>
-            <button type="button" onClick={() => navigate("/h2/categorias")}
-              className="text-sm ml-2 text-[#3B6FA8] font-bold bg-white rounded-md shadow-md py-2 w-[100px] border border-[#3B6FA8] hover:bg-gray-200 hover:text-black"
-              id="Cancelar">Cancelar</button>
+              className={`${claseCampo} min-h-10 ${errorNombre ? "border-danger" : ""}`}
+              type="text"
+              placeholder="Audiovisuales"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+            />
+            {errorNombre && <span className="text-[13px] text-danger">El nombre es obligatorio.</span>}
+          </label>
+          <label className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
+            <span>DESCRIPCIÓN</span>
+            <textarea
+              className={`${claseCampo} min-h-24`}
+              placeholder="Proyectores, parlantes y pantallas"
+              maxLength={240}
+              value={descripcion}
+              onChange={(e) => setDescripcion(e.target.value)}
+            />
+            <span className="flex justify-between gap-3 text-[13px]">
+              <span>Se muestra al usuario al elegir la subcategoría.</span>
+              <span>{descripcion.length} / 240</span>
+            </span>
+          </label>
+          <label className="flex items-center gap-2 text-[13px]">
+            <input type="checkbox" className="h-4 w-4 accent-primary" checked={activa} onChange={(e) => setActiva(e.target.checked)} />
+            Categoría activa · disponible al registrar tickets
+          </label>
+          {error && <Aviso tono="danger">{error}</Aviso>}
+          <div data-acciones className="flex flex-wrap items-center gap-3">
+            <Boton variante="primario" onClick={guardar} disabled={guardando || cargando}>{guardando ? "Guardando…" : "Guardar categoría"}</Boton>
+            <Boton variante="secundario" onClick={() => navigate("/h2/categorias")}>Cancelar</Boton>
           </div>
-        </div>
-
+        </Tarjeta>
       </div>
     </SupervisorLayout>
-
   );
 }

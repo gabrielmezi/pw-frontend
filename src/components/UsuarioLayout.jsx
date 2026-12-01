@@ -86,12 +86,9 @@ export default function UsuarioLayout({ children, pagina }) {
             <BotonNavegacion onClick={() => navigate("/h3/mis-tickets")} activo={pagina === "mis-tickets"}>
               Mis tickets<span className="rounded-sm border border-border bg-background px-1 text-[11px]">{conteo?.total ?? "—"}</span>
             </BotonNavegacion>
-            <BotonNavegacion onClick={() => navigate("/h1/mi-cuenta")} activo={pagina === "cuenta"}>
-              Mi cuenta
-            </BotonNavegacion>
           </nav>
           <div className="mt-auto border-t border-border pt-2">
-            <BotonNavegacion onClick={() => navigate("/h1/mi-cuenta")} >
+            <BotonNavegacion onClick={() => navigate("/h1/mi-cuenta")} activo={pagina === "cuenta"}>
               Mi cuenta
             </BotonNavegacion>
             <BotonNavegacion onClick={salir} >

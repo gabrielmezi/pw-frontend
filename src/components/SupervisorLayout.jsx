@@ -99,7 +99,7 @@ export default function SupervisorLayout({ children, pagina }) {
             </BotonNavegacion>
           </nav>
           <div className="mt-auto border-t border-border pt-2">
-            <BotonNavegacion onClick={() => navigate("/h1/mi-cuenta")} >
+            <BotonNavegacion onClick={() => navigate("/h1/mi-cuenta")} activo={pagina === "cuenta"}>
               Mi cuenta
             </BotonNavegacion>
             <BotonNavegacion onClick={salir} >

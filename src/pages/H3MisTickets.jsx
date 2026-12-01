@@ -1,18 +1,26 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Selector from "../estilo/Selector";
 import FiltroSeleccionado from "../estilo/FiltroSeleccionado";
+import Paginacion from "../estilo/Paginacion";
 import TituloPagina from "../estilo/TituloPagina";
 import UsuarioLayout from "../components/UsuarioLayout";
 import { EtiquetaEstado, EtiquetaPrioridad } from "../components/EtiquetasTicket";
 import H3SinTickets from "./H3SinTickets";
 import { useAuth } from "../context/AuthContext";
 import { getCategorias, getTickets } from "../services/api";
-import { codigoTicket, esActivo, formatearFecha, paginar, tituloDelCampo, totalPaginas } from "../services/utilidades";
+import { ESTADOS, codigoTicket, esActivo, formatearFecha, paginar, textoEstado, tituloDelCampo, totalPaginas } from "../services/utilidades";
 
 // Clases de celda de la tabla de la maqueta
 const TH = "bg-background px-3 py-2 text-[11px] font-medium text-muted";
 const TD = "h-10 border-t border-border px-3 py-1";
+
+// Filtro de estado: "en-curso" (por defecto, como en la maqueta), "todos" o un valor del enum
+const ESTADO_POR_DEFECTO = "en-curso";
+function textoFiltroEstado(estado) {
+  if (estado === "en-curso") return "en curso";
+  return textoEstado(estado).toLowerCase();
+}
 
 export default function H3MisTickets() {
   const navigate = useNavigate();
@@ -21,13 +29,21 @@ export default function H3MisTickets() {
   const [categorias, setCategorias] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  // Los filtros viven en la URL (?estado=&categoria=): no se pierden al volver del detalle
+  const [params, setParams] = useSearchParams();
+  const estado = params.get("estado") ?? ESTADO_POR_DEFECTO;
+  const idCategoria = params.get("categoria") ?? "";
   const [busqueda, setBusqueda] = useState("");
-  const [idCategoria, setIdCategoria] = useState("");
-  // Filtro "Estado: en curso" (activo al entrar, como en la maqueta; la × lo quita)
-  const [soloEnCurso, setSoloEnCurso] = useState(true);
   const [pagina, setPagina] = useState(1);
-  // Cambia la key de los filtros para reiniciar el Selector (no controlado)
-  const [versionFiltros, setVersionFiltros] = useState(0);
+
+  // Cambia un filtro de la URL (vacío = se quita) y vuelve a la página 1
+  function cambiarFiltro(nombre, valor) {
+    const siguiente = new URLSearchParams(params);
+    if (valor === "") siguiente.delete(nombre);
+    else siguiente.set(nombre, valor);
+    setParams(siguiente, { replace: true });
+    setPagina(1);
+  }
 
   useEffect(() => {
     let activo = true;
@@ -53,7 +69,7 @@ export default function H3MisTickets() {
   const texto = busqueda.trim().toUpperCase();
   const visibles = tickets.filter(
     (t) =>
-      (!soloEnCurso || esActivo(t)) &&
+      (estado === "todos" || (estado === "en-curso" ? esActivo(t) : t.estado === estado)) &&
       (!idCategoria || String(t.idCategoria) === idCategoria) &&
       (codigoTicket(t).includes(texto) || t.titulo.toUpperCase().includes(texto))
   );
@@ -65,10 +81,8 @@ export default function H3MisTickets() {
 
   function limpiarFiltros() {
     setBusqueda("");
-    setIdCategoria("");
-    setSoloEnCurso(false);
+    setParams({ estado: "todos" }, { replace: true });
     setPagina(1);
-    setVersionFiltros((v) => v + 1);
   }
 
   return (
@@ -82,13 +96,11 @@ export default function H3MisTickets() {
         </button>
       </TituloPagina>
       <div
-        key={versionFiltros}
         className="mb-4 flex flex-wrap items-end gap-3"
         onChange={(e) => {
-          if (tituloDelCampo(e.target) === "Categoría") {
-            setIdCategoria(e.target.value);
-            setPagina(1);
-          }
+          const titulo = tituloDelCampo(e.target);
+          if (titulo === "Estado") cambiarFiltro("estado", e.target.value === ESTADO_POR_DEFECTO ? "" : e.target.value);
+          if (titulo === "Categoría") cambiarFiltro("categoria", e.target.value);
         }}
       >
         <input
@@ -97,12 +109,20 @@ export default function H3MisTickets() {
           value={busqueda}
           onChange={(e) => { setBusqueda(e.target.value); setPagina(1); }}
         />
-        {soloEnCurso && (
-          <FiltroSeleccionado onQuitar={() => { setSoloEnCurso(false); setPagina(1); }}>
-            Estado: en curso
+        {estado !== "todos" && (
+          <FiltroSeleccionado onQuitar={() => cambiarFiltro("estado", "todos")}>
+            Estado: {textoFiltroEstado(estado)}
           </FiltroSeleccionado>
         )}
-        <Selector titulo="Categoría" flechaInterior>
+        {/* key = valor: el Selector (no controlado) se vuelve a montar si el filtro cambia desde fuera */}
+        <Selector key={`estado-${estado}`} titulo="Estado" valor={estado} flechaInterior>
+          <option value="todos">Estado: Todos</option>
+          <option value="en-curso">En curso</option>
+          {Object.entries(ESTADOS).map(([valor, { texto }]) => (
+            <option key={valor} value={valor}>{texto}</option>
+          ))}
+        </Selector>
+        <Selector key={`categoria-${idCategoria}-${categorias.length}`} titulo="Categoría" valor={idCategoria} flechaInterior>
           <option value="">Categoria: Todas</option>
           {categorias.map((c) => (
             <option key={c.id} value={c.id}>{c.nombre}</option>
@@ -159,20 +179,9 @@ export default function H3MisTickets() {
           </tbody>
         </table>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-sm border border-t-0 border-border bg-white px-4 py-3 text-xs">
-        <p className="text-muted">Mostrando {filasPagina.length} de {visibles.length} tickets</p>
-        <nav className="flex items-center gap-1">
-          <button type="button" disabled={actual === 1} onClick={() => setPagina(actual - 1)} className="enabled:hover:bg-gray-200 min-h-8 rounded-sm border border-border px-3 py-1 transition">Anterior</button>
-          {Array.from({ length: paginas }, (_, i) => i + 1).map((n) =>
-            n === actual ? (
-              <button key={n} type="button" className="enabled:hover:bg-primary-dark min-h-8 min-w-8 rounded-sm border border-primary bg-primary px-2 py-1 text-white">{n}</button>
-            ) : (
-              <button key={n} type="button" onClick={() => setPagina(n)} className="enabled:hover:bg-gray-200 min-h-8 min-w-8 rounded-sm border border-border px-2 py-1 transition">{n}</button>
-            )
-          )}
-          <button type="button" disabled={actual === paginas} onClick={() => setPagina(actual + 1)} className="enabled:hover:bg-gray-200 min-h-8 rounded-sm border border-border px-3 py-1 transition">Siguiente</button>
-        </nav>
-      </div>
+      <Paginacion pagina={actual} paginas={paginas} onCambiar={setPagina}>
+        Mostrando {filasPagina.length} de {visibles.length} tickets
+      </Paginacion>
     </UsuarioLayout>
   );
 }

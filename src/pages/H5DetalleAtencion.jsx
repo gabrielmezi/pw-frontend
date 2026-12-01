@@ -102,7 +102,8 @@ export default function H5DetalleAtencion() {
     .sort((a, b) => new Date(b.fechaCierre) - new Date(a.fechaCierre))[0];
 
   return (
-    <TecnicoLayout pagina="bandeja">
+    // Un ticket en atención resalta "En atención" en el menú lateral
+    <TecnicoLayout pagina={ticket.estado === "EN_ATENCION" ? "atencion" : "bandeja"}>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">

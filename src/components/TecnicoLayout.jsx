@@ -84,21 +84,18 @@ export default function TecnicoLayout({ children, pagina }) {
             <BotonNavegacion onClick={() => navigate("/h4/bandeja-tecnico")} activo={pagina === "bandeja"}>
               Mi bandeja<span className="rounded-sm border border-border bg-background px-1 text-[11px]">{conteo?.bandeja ?? "—"}</span>
             </BotonNavegacion>
-            <BotonNavegacion onClick={() => navigate("/h5/detalle-atencion")} activo={pagina === "atencion"}>
+            <BotonNavegacion onClick={() => navigate("/h4/bandeja-tecnico?filtro=atencion")} activo={pagina === "atencion"}>
               En atención<span className="rounded-sm border border-border bg-background px-1 text-[11px]">{conteo?.enAtencion ?? "—"}</span>
             </BotonNavegacion>
-            <BotonNavegacion onClick={() => navigate("/h4/bandeja-tecnico")} activo={pagina === "resueltos"}>
+            <BotonNavegacion onClick={() => navigate("/h4/bandeja-tecnico?filtro=resueltos")} activo={pagina === "resueltos"}>
               Resueltos hoy<span className="rounded-sm border border-border bg-background px-1 text-[11px]">{conteo?.resueltosHoy ?? "—"}</span>
             </BotonNavegacion>
             <BotonNavegacion onClick={() => navigate("/h5/historial")} activo={pagina === "historial"}>
               Historial
             </BotonNavegacion>
-            <BotonNavegacion onClick={() => navigate("/h1/mi-cuenta")} activo={pagina === "cuenta"}>
-              Mi cuenta
-            </BotonNavegacion>
           </nav>
           <div className="mt-auto border-t border-border pt-2">
-            <BotonNavegacion onClick={() => navigate("/h1/mi-cuenta")} >
+            <BotonNavegacion onClick={() => navigate("/h1/mi-cuenta")} activo={pagina === "cuenta"}>
               Mi cuenta
             </BotonNavegacion>
             <BotonNavegacion onClick={salir} >
