@@ -15,7 +15,9 @@ async function request(path, options = {}) {
   }
   const data = await resp.json().catch(() => ({}))
   if (!resp.ok) {
-    throw new Error(data.msg || `Error ${resp.status}`)
+    const error = new Error(data.msg || `Error ${resp.status}`)
+    error.status = resp.status
+    throw error
   }
   return data
 }
@@ -32,6 +34,10 @@ export function login(email, password) {
 export function getCategorias() {
   return request("/categorias")
 }
+// Incluye los técnicos habilitados (UsuarioCategoria → usuario)
+export function getCategoria(id) {
+  return request(`/categorias/${id}`)
+}
 export function crearCategoria(data) {
   return request("/categorias", { method: "POST", body: JSON.stringify(data) })
 }
@@ -45,6 +51,9 @@ export function desactivarCategoria(id) {
 // ============ Ambientes ============
 export function getAmbientes() {
   return request("/ambientes")
+}
+export function crearAmbiente(data) {
+  return request("/ambientes", { method: "POST", body: JSON.stringify(data) })
 }
 
 // ============ Tickets ============
@@ -66,6 +75,14 @@ export function crearTicket(data) {
 export function actualizarTicket(id, data) {
   return request(`/tickets/${id}`, { method: "PUT", body: JSON.stringify(data) })
 }
+// DELETE no borra: el API pasa el ticket a CANCELADO y registra el historial
+export function cancelarTicket(id, idUsuario) {
+  return request(`/tickets/${id}`, { method: "DELETE", body: JSON.stringify({ idUsuario }) })
+}
+// Reabrir = volver el ticket al estado ABIERTO
+export function reabrirTicket(id, idUsuario) {
+  return actualizarTicket(id, { estado: "ABIERTO", idUsuario })
+}
 export function getHistorial(id) {
   return request(`/tickets/${id}/historial`)
 }
@@ -77,6 +94,15 @@ export function crearComentario(id, data) {
 export function getUsuarios() {
   return request("/usuarios")
 }
+// Usuario completo (sin password): nombre, apellidos, teléfono, unidad, vínculo, ambiente habitual…
+export function getUsuario(id) {
+  return request(`/usuarios/${id}`)
+}
+// data: { nombre, apellidos, email, password, telefono, unidad, vinculo, ambienteHabitual, rol }
 export function crearUsuario(data) {
   return request("/usuarios", { method: "POST", body: JSON.stringify(data) })
+}
+// Solo se actualizan los campos enviados; responde { msg, usuario }
+export function actualizarUsuario(id, data) {
+  return request(`/usuarios/${id}`, { method: "PUT", body: JSON.stringify(data) })
 }

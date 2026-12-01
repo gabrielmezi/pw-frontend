@@ -1,7 +1,19 @@
 import { useNavigate } from "react-router-dom";
 import Boton from "../estilo/Boton";
+import { useAuth } from "../context/AuthContext.jsx";
+import { rutaInicio, nombreCompleto } from "../services/utilidades.js";
 export default function PublicoLayout({ children }) {
   const navigate = useNavigate();
+  const { usuario } = useAuth();
+  // Nombre del usuario logueado, o "Visitante" si no hay sesión
+  // Nombres + apellidos del usuario de la sesión
+  const nombre = nombreCompleto(usuario) || "Visitante";
+
+  // Secciones de la página de inicio: se navega a "/" con el hash y
+  // H1Inicio hace scroll hasta la sección (respeta el basename /pw-frontend)
+  function irASeccion(id) {
+    navigate({ pathname: "/", hash: `#${id}` });
+  }
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-border bg-white">
@@ -15,13 +27,21 @@ export default function PublicoLayout({ children }) {
             className="flex flex-wrap gap-5 text-[13px]"
           >
             <button type="button" className="hover:bg-gray-200" onClick={() => navigate("/")} >Inicio</button>
-            <button type="button" className="hover:bg-gray-200" onClick={() => window.location.assign("/#como-reportar")}>Cómo reportar</button>
-            <button type="button" className="hover:bg-gray-200" onClick={() => window.location.assign("/#categorias-servicio")}>Categorías de servicio</button>
-            <button type="button" className="hover:bg-gray-200" onClick={() => window.location.assign("/#tiempos-atencion")}>Tiempos de atención</button>
+            <button type="button" className="hover:bg-gray-200" onClick={() => irASeccion("como-reportar")}>Cómo reportar</button>
+            <button type="button" className="hover:bg-gray-200" onClick={() => irASeccion("categorias-servicio")}>Categorías de servicio</button>
+            <button type="button" className="hover:bg-gray-200" onClick={() => irASeccion("tiempos-atencion")}>Tiempos de atención</button>
           </nav>
           <div data-acciones className="flex flex-wrap items-center gap-3 ml-auto">
-            <Boton onClick={() => navigate("/h1/iniciar-sesion")} variante="secundario">Iniciar sesión</Boton>
-            <Boton onClick={() => navigate("/h1/registro")} variante="primario">Registrarme</Boton>
+            <span className="text-[13px] text-muted">{nombre}</span>
+            {/* Con sesión: "Mi panel" lleva a la pantalla principal del rol y no se ofrece el registro */}
+            {usuario ? (
+              <Boton onClick={() => navigate(rutaInicio(usuario))} variante="secundario">Mi panel</Boton>
+            ) : (
+              <>
+                <Boton onClick={() => navigate("/h1/iniciar-sesion")} variante="secundario">Iniciar sesión</Boton>
+                <Boton onClick={() => navigate("/h1/registro")} variante="primario">Registrarme</Boton>
+              </>
+            )}
           </div>
         </div>
       </header>
