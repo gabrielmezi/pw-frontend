@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Boton from "../estilo/Boton";
 import Etiqueta from "../estilo/Etiqueta";
 import Tarjeta from "../estilo/Tarjeta";
@@ -8,8 +8,8 @@ import PublicoLayout from "../components/PublicoLayout";
 // "Abrir el enlace" lleva al paso 3 como si se hubiera pulsado el enlace del correo.
 export default function H1EnlaceEnviado() {
   const navigate = useNavigate();
-  const { state } = useLocation();
-  const email = state?.email;
+  const [params] = useSearchParams();
+  const email = params.get("email");
   return (
     <PublicoLayout pagina="">
       <div className="mx-auto w-full max-w-md">
@@ -26,7 +26,7 @@ export default function H1EnlaceEnviado() {
             En esta versión el correo no se envía: usa el botón para continuar con el paso 3.
           </p>
           <div data-acciones className="flex flex-wrap items-center gap-3">
-            <Boton variante="primario" onClick={() => navigate("/h1/nueva-contrasena", { state: { email } })}>Abrir el enlace</Boton>
+            <Boton variante="primario" onClick={() => navigate(`/h1/nueva-contrasena?email=${encodeURIComponent(email ?? "")}`)}>Abrir el enlace</Boton>
             <Boton variante="terciario" onClick={() => navigate("/h1/recuperar-contrasena")}>Usar otro correo</Boton>
           </div>
         </Tarjeta>

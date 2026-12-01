@@ -118,6 +118,11 @@ export function actualizarUsuario(id, data) {
 export function actualizarCategoriasUsuario(id, idsCategorias) {
   return request(`/usuarios/${id}/categorias`, { method: "PUT", body: JSON.stringify({ idsCategorias }) })
 }
+// POST /recuperar-password { email, nuevaPassword } (paso 3 de la Historia 1.5)
+// 200 { msg } · 400 email vacío o contraseña débil · 404 usuario no existe
+export function recuperarPassword(email, nuevaPassword) {
+  return request("/recuperar-password", { method: "POST", body: JSON.stringify({ email, nuevaPassword }) })
+}
 // PUT /usuarios/:id/password { actual, nueva }
 // 200 { msg } · 400 nueva débil · 401 actual incorrecta · 404 usuario no existe
 export function cambiarPassword(id, actual, nueva) {

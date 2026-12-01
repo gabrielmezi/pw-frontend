@@ -20,7 +20,7 @@ export default function H1RecuperarContrasena() {
       setError("Usa tu correo institucional (@ulima.edu.pe).");
       return;
     }
-    navigate("/h1/enlace-enviado", { state: { email } });
+    navigate(`/h1/enlace-enviado?email=${encodeURIComponent(email)}`);
   }
   return (
     <PublicoLayout pagina="">
