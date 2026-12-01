@@ -19,6 +19,8 @@ export default function H1IniciarSesion() {
   const [mostrar, setMostrar] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
+  // true cuando el API rechazó las credenciales (401): marca el campo en rojo
+  const [credencialesInvalidas, setCredencialesInvalidas] = useState(false);
 
   async function ingresar() {
     const email = leerCampo(formulario.current, "CORREO INSTITUCIONAL");
@@ -28,6 +30,7 @@ export default function H1IniciarSesion() {
     }
     setEnviando(true);
     setError("");
+    setCredencialesInvalidas(false);
     try {
       const data = await login(email, password);
       // POST /login devuelve { id, nombre, email, rol }: se completa con GET /usuarios/:id
@@ -43,7 +46,13 @@ export default function H1IniciarSesion() {
       // Redirección a la vista principal según el rol
       navigate(rutaInicio(data.usuario));
     } catch (e) {
-      setError(e.message);
+      // 401 = correo o contraseña incorrectos; cualquier otro error, se muestra tal cual
+      if (e.status === 401) {
+        setCredencialesInvalidas(true);
+        setError("Correo o contraseña incorrectos.");
+      } else {
+        setError(e.message === "Failed to fetch" ? "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo otra vez." : e.message);
+      }
       setEnviando(false);
     }
   }
@@ -54,6 +63,9 @@ export default function H1IniciarSesion() {
         <Tarjeta titulo="Iniciar sesión">
           <p className="text-[13px] text-muted">Ingresa con tu correo institucional.</p>
           {state?.mensaje && <Aviso tono="success">{state.mensaje}</Aviso>}
+          {error && <Aviso tono="danger">{error}</Aviso>}
+          {/* Mientras se valida la sesión, campos y enlaces quedan deshabilitados */}
+          <fieldset disabled={enviando} className="space-y-4 disabled:opacity-70">
           <Campo
             titulo="CORREO INSTITUCIONAL"
             valor={state?.email ?? ""}
@@ -63,16 +75,17 @@ export default function H1IniciarSesion() {
           {/* Contraseña con el botón Mostrar dentro del mismo borde */}
           <label className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
             <span>CONTRASEÑA</span>
-            <span className="flex min-h-10 items-center rounded-sm border border-border bg-white pr-2">
+            <span className={`flex min-h-10 items-center rounded-sm border ${credencialesInvalidas ? "border-danger" : "border-border"} bg-white pr-2`}>
               <input
                 className="min-w-0 flex-1 rounded-sm px-3 py-2 text-[15px] text-ink"
                 type={mostrar ? "text" : "password"}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => { setPassword(e.target.value); setCredencialesInvalidas(false); }}
                 onKeyDown={(e) => e.key === "Enter" && ingresar()}
               />
               <Boton variante="terciario" onClick={() => setMostrar(!mostrar)}>{mostrar ? "Ocultar" : "Mostrar"}</Boton>
             </span>
+            {credencialesInvalidas && <span className="text-[13px] text-danger">Verifica tus datos e inténtalo otra vez.</span>}
           </label>
           <div data-acciones className="flex flex-wrap items-center justify-between gap-3">
             <label className="flex items-center gap-2 text-[13px]">
@@ -85,7 +98,7 @@ export default function H1IniciarSesion() {
             </label>
             <Boton onClick={() => navigate("/h1/recuperar-contrasena")} variante="terciario">¿Olvidaste tu contraseña?</Boton>
           </div>
-          {error && <Aviso tono="danger">{error}</Aviso>}
+          </fieldset>
           <div className="grid">
             <Boton onClick={ingresar} disabled={enviando} variante="primario">{enviando ? "Ingresando…" : "Ingresar"}</Boton>
           </div>

@@ -90,7 +90,7 @@ export default function H5CambiarEstado() {
 
   return (
     <Modal volverTo={volver} titulo={`Cambiar estado de ${ticket ? codigoTicket(ticket) : "ticket"}`}>
-      <p>
+      <p className="text-muted">
         Estado actual: {actual}. Solo se ofrecen las transiciones permitidas.
       </p>
       {OPCIONES.filter((o) => o.estado !== ticket?.estado).map((o) => {
@@ -132,7 +132,7 @@ export default function H5CambiarEstado() {
         />
       </div>
       {error && <Aviso tono="danger">{error}</Aviso>}
-      <div data-acciones className="flex flex-wrap items-center gap-3">
+      <div data-acciones className="flex flex-wrap items-center justify-end gap-3">
         <Boton onClick={() => navigate(volver)} variante="secundario">Cancelar</Boton>
         <Boton onClick={guardar} disabled={!ticket || enviando} variante="primario">{enviando ? "Guardando…" : "Guardar estado"}</Boton>
       </div>

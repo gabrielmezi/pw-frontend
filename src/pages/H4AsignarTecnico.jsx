@@ -103,18 +103,17 @@ export default function H4AsignarTecnico() {
           <p className="text-[13px] text-muted">No hay técnicos activos registrados.</p>
         )}
         {opciones.map((opcion, indice) => (
-          <div key={opcion.id} className="grid">
-            <Boton
-              variante={tecnico === indice ? "primario" : "secundario"}
-              aria-pressed={tecnico === indice}
-              onClick={() => setTecnico(indice)}
-            >
-              <span className="grid w-full grid-cols-2 gap-4 py-2 text-left">
-                <span className="font-semibold">{opcion.nombre}</span>
-                <span>{opcion.carga}</span>
-              </span>
-            </Boton>
-          </div>
+          <button
+            key={opcion.id}
+            type="button"
+            aria-pressed={tecnico === indice}
+            data-activo={tecnico === indice}
+            onClick={() => setTecnico(indice)}
+            className="grid w-full grid-cols-2 gap-4 rounded-sm border border-border bg-white px-4 py-3 text-left text-[13px] transition-colors hover:bg-gray-50 data-[activo=true]:border-primary data-[activo=true]:bg-primary-soft data-[activo=true]:text-primary"
+          >
+            <span className="font-medium">{opcion.nombre}</span>
+            <span className="text-muted">{opcion.carga}</span>
+          </button>
         ))}
       </fieldset>
       <div ref={contenedor}>

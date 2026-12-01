@@ -4,12 +4,10 @@ import Boton from "../estilo/Boton";
 import AreaTexto from "../estilo/AreaTexto";
 import Etiqueta from "../estilo/Etiqueta";
 import Aviso from "../estilo/Aviso";
-import Tarjeta from "../estilo/Tarjeta";
 import Modal from "../estilo/Modal";
-import Metrica from "../estilo/Metrica";
 import { useAuth } from "../context/AuthContext";
 import { actualizarTicket, crearComentario, getTicket } from "../services/api";
-import { antiguedad, codigoTicket, esActivo, formatearFechaHora, leerCampo } from "../services/utilidades";
+import { HORAS_POR_PRIORIDAD, antiguedad, codigoTicket, esActivo, fueraDePlazo, leerCampo } from "../services/utilidades";
 
 const TITULO_SOLUCION = "SOLUCIÓN APLICADA (OBLIGATORIA)";
 
@@ -64,15 +62,20 @@ export default function H5CerrarTicket() {
         />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Metrica
-          titulo="TIEMPO TOTAL DE ATENCIÓN"
-          valor={ticket ? antiguedad(ticket.fechaCreacion) : "…"}
-          detalle={ticket ? `Registrado el ${formatearFechaHora(ticket.fechaCreacion)}` : ""}
-        />
-        <Tarjeta>
-          <p className="text-xs text-muted font-bold">ESTADO FINAL</p>
+        <section className="space-y-1 rounded-sm border border-border bg-white p-4">
+          <p className="text-xs text-muted">TIEMPO TOTAL DE ATENCIÓN</p>
+          <p className="text-2xl font-semibold">{ticket ? antiguedad(ticket.fechaCreacion) : "…"}</p>
+          {ticket && (
+            // Comparado con el tiempo esperado de su prioridad (2 h / 8 h / 24 h / 72 h)
+            <p className={`text-[13px] ${fueraDePlazo(ticket) ? "text-danger" : "text-success"}`}>
+              {fueraDePlazo(ticket) ? "Fuera" : "Dentro"} del tiempo esperado ({HORAS_POR_PRIORIDAD[ticket.prioridad]} h)
+            </p>
+          )}
+        </section>
+        <section className="space-y-2 rounded-sm border border-border bg-white p-4">
+          <p className="text-xs text-muted">ESTADO FINAL</p>
           <Etiqueta tono="success">Cerrado</Etiqueta>
-        </Tarjeta>
+        </section>
       </div>
       {ticket && (
         <Aviso tono="info">
@@ -82,7 +85,7 @@ export default function H5CerrarTicket() {
       )}
       {ticket && !esActivo(ticket) && <Aviso tono="warning">Este ticket ya está finalizado.</Aviso>}
       {error && <Aviso tono="danger">{error}</Aviso>}
-      <div data-acciones className="flex flex-wrap items-center gap-3">
+      <div data-acciones className="flex flex-wrap items-center justify-end gap-3">
         <Boton onClick={() => navigate(volver)} variante="secundario">Cancelar</Boton>
         <Boton onClick={cerrar} disabled={!ticket || !esActivo(ticket) || enviando} variante="primario">{enviando ? "Cerrando…" : "Cerrar ticket"}</Boton>
       </div>

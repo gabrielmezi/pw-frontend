@@ -169,7 +169,13 @@ export default function H4ColaAtencion() {
             <tr><td colSpan={10}>Cargando cola…</td></tr>
           )}
           {!cargando && filas.length === 0 && (
-            <tr><td colSpan={10}>Ningún ticket coincide con los filtros.</td></tr>
+            <tr>
+              <td colSpan={10} className="py-10! text-center">
+                <p className="text-base font-semibold">No hay tickets con estos filtros</p>
+                <p className="mb-3 text-muted">Prueba con otra categoría o ambiente.</p>
+                <Boton variante="primario" onClick={limpiarFiltros}>Quitar filtros</Boton>
+              </td>
+            </tr>
           )}
           {filas.map((t) => (
             <tr key={t.id}>
