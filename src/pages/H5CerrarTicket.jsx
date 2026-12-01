@@ -39,10 +39,22 @@ export default function H5CerrarTicket() {
     setEnviando(true);
     setError("");
     try {
-      // La solución queda como comentario público y el ticket pasa a CERRADO
-      await crearComentario(id, { idUsuario: usuario.id, texto: `Solución aplicada: ${solucion}` });
+      // 1) PUT /tickets/:id → CERRADO (si falla, no se guarda nada más)
       await actualizarTicket(id, { estado: "CERRADO", idUsuario: usuario.id });
-      navigate("/h4/bandeja-tecnico");
+      // 2) La solución queda como comentario público
+      try {
+        await crearComentario(id, { idUsuario: usuario.id, texto: `Solución aplicada: ${solucion}` });
+      } catch (e) {
+        // El ticket ya quedó cerrado: se avisa en el detalle en vez de reintentar el cierre
+        navigate(`/h5/detalle-atencion?id=${id}`, {
+          state: { aviso: { tono: "warning", texto: `El ticket se cerró, pero no se pudo guardar la solución: ${e.message}` } },
+        });
+        return;
+      }
+      // El detalle se vuelve a cargar con el estado actualizado
+      navigate(`/h5/detalle-atencion?id=${id}`, {
+        state: { aviso: { tono: "success", texto: `${codigoTicket(ticket)} quedó cerrado.` } },
+      });
     } catch (e) {
       setError(e.message);
       setEnviando(false);

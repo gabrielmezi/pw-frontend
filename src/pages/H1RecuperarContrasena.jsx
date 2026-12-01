@@ -1,18 +1,30 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Boton from "../estilo/Boton";
 import Campo from "../estilo/Campo";
 import Aviso from "../estilo/Aviso";
 import Tarjeta from "../estilo/Tarjeta";
+import Etiqueta from "../estilo/Etiqueta";
 import PublicoLayout from "../components/PublicoLayout";
+import { esCorreoInstitucional, leerCampo } from "../services/utilidades";
 
 export default function H1RecuperarContrasena() {
   const navigate = useNavigate();
-  // El backend no tiene endpoint de recuperación: se avisa en lugar de simular el envío
-  const [aviso, setAviso] = useState("");
+  // Sin endpoint de recuperación: el flujo se simula (no se envía ningún correo)
+  const formulario = useRef(null);
+  const [error, setError] = useState("");
+
+  function enviar() {
+    const email = leerCampo(formulario.current, "CORREO INSTITUCIONAL");
+    if (!esCorreoInstitucional(email)) {
+      setError("Usa tu correo institucional (@ulima.edu.pe).");
+      return;
+    }
+    navigate("/h1/enlace-enviado", { state: { email } });
+  }
   return (
     <PublicoLayout pagina="">
-      <div className="mx-auto w-full max-w-[680px]">
+      <div ref={formulario} className="mx-auto w-full max-w-[680px]">
         <Tarjeta>
           <ol className="flex items-center gap-3 text-[13px] text-muted">
             <li className="flex items-center gap-2 text-primary">
@@ -30,7 +42,10 @@ export default function H1RecuperarContrasena() {
               Nueva contraseña
             </li>
           </ol>
-          <h1 className="text-xl font-semibold">Recuperar mi contraseña</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-xl font-semibold">Recuperar mi contraseña</h1>
+            <Etiqueta tono="muted">Demostración</Etiqueta>
+          </div>
           <p className="text-[13px] text-muted">
             Te enviaremos un enlace de restablecimiento válido por 30 minutos.
           </p>
@@ -40,9 +55,9 @@ export default function H1RecuperarContrasena() {
             placeholder="nombre@aloe.ulima.edu.pe"
             ayuda="Si la cuenta existe recibirás el enlace; por seguridad no informamos lo contrario."
           />
-          {aviso && <Aviso tono="warning">{aviso}</Aviso>}
+          {error && <Aviso tono="danger">{error}</Aviso>}
           <div data-acciones className="flex flex-wrap items-center gap-3">
-            <Boton onClick={() => setAviso("Función no disponible en esta versión. Contacta a soporte: soporte.campus@ulima.edu.pe")} variante="primario">Enviar enlace</Boton>
+            <Boton onClick={enviar} variante="primario">Enviar enlace</Boton>
             <Boton onClick={() => navigate("/h1/iniciar-sesion")} variante="terciario">Volver a iniciar sesión</Boton>
           </div>
         </Tarjeta>

@@ -58,6 +58,10 @@ export function getAmbientes() {
 export function crearAmbiente(data) {
   return request("/ambientes", { method: "POST", body: JSON.stringify(data) })
 }
+// PUT /ambientes/:id (ya existe en el backend); se usa para desactivar/activar con { activo }
+export function actualizarAmbiente(id, data) {
+  return request(`/ambientes/${id}`, { method: "PUT", body: JSON.stringify(data) })
+}
 
 // ============ Tickets ============
 // filtros: { idSolicitante, idTecnico, estado, idCategoria } → query string
@@ -108,6 +112,11 @@ export function crearUsuario(data) {
 // Solo se actualizan los campos enviados; responde { msg, usuario }
 export function actualizarUsuario(id, data) {
   return request(`/usuarios/${id}`, { method: "PUT", body: JSON.stringify(data) })
+}
+// PUT /usuarios/:id/categorias { idsCategorias }: REEMPLAZA todas las categorías
+// habilitadas del técnico por esta lista. Responde { msg, categorias }
+export function actualizarCategoriasUsuario(id, idsCategorias) {
+  return request(`/usuarios/${id}/categorias`, { method: "PUT", body: JSON.stringify({ idsCategorias }) })
 }
 // PUT /usuarios/:id/password { actual, nueva }
 // 200 { msg } · 400 nueva débil · 401 actual incorrecta · 404 usuario no existe

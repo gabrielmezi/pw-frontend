@@ -4,16 +4,21 @@ import Boton from "../estilo/Boton";
 import Aviso from "../estilo/Aviso";
 import Tabla from "../estilo/Tabla";
 import Paginacion from "../estilo/Paginacion";
+import Etiqueta from "../estilo/Etiqueta";
 import FiltroSeleccionado from "../estilo/FiltroSeleccionado";
 import TituloPagina from "../estilo/TituloPagina";
 import SupervisorLayout from "../components/SupervisorLayout";
-import { getAmbientes, getTickets } from "../services/api";
+import { actualizarAmbiente, getAmbientes, getTickets } from "../services/api";
 import { esActivo, paginar, totalPaginas } from "../services/utilidades";
 
 export default function H2Ambientes() {
   const navigate = useNavigate();
   const [ambientes, setAmbientes] = useState([]);
   const [tickets, setTickets] = useState([]);
+  const [recarga, setRecarga] = useState(0);
+  // Ambiente que espera confirmación para desactivarse (id o null)
+  const [confirmando, setConfirmando] = useState(null);
+  const [procesando, setProcesando] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [busqueda, setBusqueda] = useState("");
@@ -37,7 +42,22 @@ export default function H2Ambientes() {
     }
     cargar();
     return () => { activo = false; };
-  }, []);
+  }, [recarga]);
+
+  // PUT /ambientes/:id { activo }: un ambiente inactivo deja de ofrecerse al registrar tickets
+  async function cambiarActivo(id, activo) {
+    setProcesando(true);
+    setError("");
+    try {
+      await actualizarAmbiente(id, { activo });
+      setConfirmando(null);
+      setRecarga((r) => r + 1);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setProcesando(false);
+    }
+  }
 
   const abiertosDe = (idAmbiente) => tickets.filter((t) => t.idAmbiente === idAmbiente && esActivo(t)).length;
   const texto = busqueda.toLowerCase();
@@ -111,14 +131,16 @@ export default function H2Ambientes() {
             <th scope="col">SEDE</th>
             <th scope="col">CAPACIDAD</th>
             <th scope="col">TICKETS ABIERTOS</th>
+            <th scope="col">ESTADO</th>
+            <th scope="col">ACCIONES</th>
           </tr>
         </thead>
         <tbody>
           {cargando && (
-            <tr><td colSpan={7} className="text-muted">Cargando ambientes…</td></tr>
+            <tr><td colSpan={9} className="text-muted">Cargando ambientes…</td></tr>
           )}
           {!cargando && !error && visibles.length === 0 && (
-            <tr><td colSpan={7} className="text-muted">No hay ambientes que coincidan con la búsqueda.</td></tr>
+            <tr><td colSpan={9} className="text-muted">No hay ambientes que coincidan con la búsqueda.</td></tr>
           )}
           {filasPagina.map((a) => (
             <tr key={a.id}>
@@ -129,6 +151,24 @@ export default function H2Ambientes() {
               <td className="text-muted">{a.sede ?? "—"}</td>
               <td>{a.capacidad ?? "—"}</td>
               <td>{abiertosDe(a.id)}</td>
+              <td>{a.activo ? <Etiqueta tono="success">Activo</Etiqueta> : <Etiqueta tono="muted">Inactivo</Etiqueta>}</td>
+              <td>
+                {/* Desactivar pide confirmación en la misma fila; Activar es directo */}
+                <div data-acciones className="flex items-center">
+                  {!a.activo ? (
+                    <Boton variante="terciario" disabled={procesando} onClick={() => cambiarActivo(a.id, true)}>Activar</Boton>
+                  ) : confirmando === a.id ? (
+                    <>
+                      <Boton variante="peligro" disabled={procesando} onClick={() => cambiarActivo(a.id, false)}>
+                        {procesando ? "Desactivando…" : "Confirmar"}
+                      </Boton>
+                      <Boton variante="terciario" disabled={procesando} onClick={() => setConfirmando(null)}>Cancelar</Boton>
+                    </>
+                  ) : (
+                    <Boton variante="terciarioPeligro" onClick={() => setConfirmando(a.id)}>Desactivar</Boton>
+                  )}
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>

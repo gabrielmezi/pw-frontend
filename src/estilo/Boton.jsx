@@ -3,6 +3,7 @@ export default function Boton({ children, variante = "primario", ...props }) {
   const clasesBase = `
     inline-flex min-h-10 items-center justify-center gap-2
     rounded-sm border py-2 text-[13px] font-medium transition-colors
+    disabled:cursor-not-allowed disabled:opacity-50
   `;
 
   let clasesVariante = "border-primary bg-primary px-4 text-white hover:bg-primary-dark";

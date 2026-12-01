@@ -1,26 +1,34 @@
-import { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Boton from "../estilo/Boton";
-import Aviso from "../estilo/Aviso";
+import Etiqueta from "../estilo/Etiqueta";
 import Tarjeta from "../estilo/Tarjeta";
 import PublicoLayout from "../components/PublicoLayout";
 
+// Paso 2 de la recuperación (simulado): no se envía ningún correo real.
+// "Abrir el enlace" lleva al paso 3 como si se hubiera pulsado el enlace del correo.
 export default function H1EnlaceEnviado() {
-  // Sin endpoint de recuperación: no se reenvía nada, solo se informa
-  const [aviso, setAviso] = useState("");
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const email = state?.email;
   return (
     <PublicoLayout pagina="">
       <div className="mx-auto w-full max-w-md">
         <Tarjeta>
-          <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-success bg-success/10 text-2xl font-semibold text-success">✓</div>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-success bg-success/10 text-2xl font-semibold text-success">✓</div>
+            <Etiqueta tono="muted">Demostración</Etiqueta>
+          </div>
           <h1 className="text-xl font-semibold">Revisa tu correo</h1>
           <p className="text-muted">
-            El enlace de restablecimiento se envía a tu correo institucional y
-            vence en 30 minutos.
+            Enviamos el enlace a {email ?? "tu correo institucional"}. Vence en 30 minutos.
           </p>
-          {aviso && <Aviso tono="warning">{aviso}</Aviso>}
-          <Boton variante="terciario" onClick={() => setAviso("Función no disponible en esta versión. Contacta a soporte: soporte.campus@ulima.edu.pe")}>
-            Reenviar enlace
-          </Boton>
+          <p className="text-[13px] text-muted">
+            En esta versión el correo no se envía: usa el botón para continuar con el paso 3.
+          </p>
+          <div data-acciones className="flex flex-wrap items-center gap-3">
+            <Boton variante="primario" onClick={() => navigate("/h1/nueva-contrasena", { state: { email } })}>Abrir el enlace</Boton>
+            <Boton variante="terciario" onClick={() => navigate("/h1/recuperar-contrasena")}>Usar otro correo</Boton>
+          </div>
         </Tarjeta>
       </div>
     </PublicoLayout>

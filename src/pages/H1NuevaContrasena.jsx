@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Etiqueta from "../estilo/Etiqueta";
 import Boton from "../estilo/Boton";
 import Campo from "../estilo/Campo";
 import Aviso from "../estilo/Aviso";
 import Tarjeta from "../estilo/Tarjeta";
 import PublicoLayout from "../components/PublicoLayout";
-import { leerCampo } from "../services/utilidades";
+import { leerCampo, validarPassword } from "../services/utilidades";
 
 // Fuerza: 1 punto por cada regla (8+ caracteres, una mayúscula, un número)
 function fuerza(clave) {
@@ -14,15 +16,31 @@ const TEXTO_FUERZA = ["", "Débil", "Media", "Segura"];
 const COLOR_FUERZA = ["text-muted", "text-danger", "text-warning", "text-success"];
 
 export default function H1NuevaContrasena() {
+  const navigate = useNavigate();
   const contenedor = useRef(null);
   const [puntos, setPuntos] = useState(0);
-  // Sin endpoint para cambiar la contraseña: se avisa en lugar de simular el guardado
-  const [aviso, setAviso] = useState("");
+  const [error, setError] = useState("");
+
+  // Paso 3 simulado: valida la regla y vuelve al login. Como no hay endpoint
+  // público de restablecimiento, la contraseña NO cambia (se dice en el mensaje).
+  function guardar() {
+    const nueva = leerCampo(contenedor.current, "NUEVA CONTRASEÑA");
+    const confirmacion = leerCampo(contenedor.current, "CONFIRMAR");
+    const errorNueva = validarPassword(nueva);
+    if (errorNueva) return setError(errorNueva);
+    if (confirmacion !== nueva) return setError("Las contraseñas no coinciden.");
+    navigate("/h1/iniciar-sesion", {
+      state: {
+        mensaje: "Recuperación completada (demostración). En esta versión la contraseña no se cambia por correo: para cambiarla, inicia sesión y ve a Mi cuenta.",
+      },
+    });
+  }
   return (
     <PublicoLayout pagina="">
       <div className="mx-auto w-full max-w-md">
         <div ref={contenedor} onChange={() => setPuntos(fuerza(leerCampo(contenedor.current, "NUEVA CONTRASEÑA")))}>
         <Tarjeta titulo="Nueva contraseña">
+          <Etiqueta tono="muted">Demostración</Etiqueta>
           <Campo titulo="NUEVA CONTRASEÑA" tipo="password" valor="" />
           {/* Indicador de fuerza calculado con lo que se escribe */}
           <div className="flex items-center gap-2">
@@ -32,9 +50,9 @@ export default function H1NuevaContrasena() {
             <span className={`text-[13px] ${COLOR_FUERZA[puntos]}`}>{TEXTO_FUERZA[puntos]}</span>
           </div>
           <Campo titulo="CONFIRMAR" tipo="password" valor="" />
-          {aviso && <Aviso tono="warning">{aviso}</Aviso>}
+          {error && <Aviso tono="danger">{error}</Aviso>}
           <div className="grid">
-            <Boton onClick={() => setAviso("Función no disponible en esta versión. Contacta a soporte: soporte.campus@ulima.edu.pe")} variante="primario">Guardar contraseña</Boton>
+            <Boton onClick={guardar} variante="primario">Guardar contraseña</Boton>
           </div>
         </Tarjeta>
         </div>

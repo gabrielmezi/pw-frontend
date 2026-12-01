@@ -6,12 +6,13 @@ import Selector from "../estilo/Selector";
 import Etiqueta from "../estilo/Etiqueta";
 import Aviso from "../estilo/Aviso";
 import Tabla from "../estilo/Tabla";
+import FiltroSeleccionado from "../estilo/FiltroSeleccionado";
 import TituloPagina from "../estilo/TituloPagina";
 import SupervisorLayout from "../components/SupervisorLayout";
 import { EtiquetaEstado, EtiquetaPrioridad } from "../components/EtiquetasTicket";
 import H4ColaVacia from "./H4ColaVacia";
 import { getAmbientes, getCategorias, getTickets } from "../services/api";
-import { PRIORIDADES, antiguedad, codigoTicket, esActivo, esHoy, tituloDelCampo } from "../services/utilidades";
+import { ESTADOS, ESTADOS_ACTIVOS, PRIORIDADES, antiguedad, codigoTicket, esActivo, esHoy, textoEstado, tituloDelCampo } from "../services/utilidades";
 
 // La cola muestra primero los tickets EN_COLA y luego el resto de tickets en curso
 const ORDEN_ESTADO = { EN_COLA: 0, ABIERTO: 1, ASIGNADO: 2, EN_ATENCION: 3 };
@@ -25,7 +26,8 @@ export default function H4ColaAtencion() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [seleccion, setSeleccion] = useState([]);
-  const [filtros, setFiltros] = useState({ texto: "", idCategoria: "", idAmbiente: "", orden: "Antigüedad" });
+  // Filtros de la cola; prioridad y estado usan solo valores de los enums del backend
+  const [filtros, setFiltros] = useState({ texto: "", idCategoria: "", idAmbiente: "", prioridad: "", estado: "", orden: "Antigüedad" });
   const [versionFiltros, setVersionFiltros] = useState(0);
   const [errorAccion, setErrorAccion] = useState("");
 
@@ -65,11 +67,13 @@ export default function H4ColaAtencion() {
     if (titulo === "BUSCAR CÓDIGO O ASUNTO") setFiltros((f) => ({ ...f, texto: valor }));
     if (titulo === "CATEGORÍA") setFiltros((f) => ({ ...f, idCategoria: valor }));
     if (titulo === "AMBIENTE") setFiltros((f) => ({ ...f, idAmbiente: valor }));
+    if (titulo === "PRIORIDAD") setFiltros((f) => ({ ...f, prioridad: valor }));
+    if (titulo === "ESTADO") setFiltros((f) => ({ ...f, estado: valor }));
     if (titulo === "ORDEN") setFiltros((f) => ({ ...f, orden: valor }));
   }
 
   function limpiarFiltros() {
-    setFiltros({ texto: "", idCategoria: "", idAmbiente: "", orden: "Antigüedad" });
+    setFiltros({ texto: "", idCategoria: "", idAmbiente: "", prioridad: "", estado: "", orden: "Antigüedad" });
     setVersionFiltros((v) => v + 1);
   }
 
@@ -80,6 +84,8 @@ export default function H4ColaAtencion() {
       (t) =>
         (!filtros.idCategoria || String(t.idCategoria) === filtros.idCategoria) &&
         (!filtros.idAmbiente || String(t.idAmbiente) === filtros.idAmbiente) &&
+        (!filtros.prioridad || t.prioridad === filtros.prioridad) &&
+        (!filtros.estado || t.estado === filtros.estado) &&
         (codigoTicket(t).includes(texto) || t.titulo.toUpperCase().includes(texto))
     )
     .sort((a, b) => {
@@ -90,6 +96,14 @@ export default function H4ColaAtencion() {
     });
 
   const cuenta = (estado) => todos.filter((t) => t.estado === estado).length;
+  // Chips azules de los filtros aplicados: la × quita solo ese filtro
+  const chips = [
+    filtros.idCategoria && { clave: "idCategoria", texto: `Categoría: ${categorias.find((c) => String(c.id) === filtros.idCategoria)?.nombre ?? ""}` },
+    filtros.idAmbiente && { clave: "idAmbiente", texto: `Ambiente: ${ambientes.find((a) => String(a.id) === filtros.idAmbiente)?.nombre ?? ""}` },
+    filtros.prioridad && { clave: "prioridad", texto: `Prioridad: ${PRIORIDADES[filtros.prioridad].texto.toLowerCase()}` },
+    filtros.estado && { clave: "estado", texto: `Estado: ${textoEstado(filtros.estado).toLowerCase()}` },
+  ].filter(Boolean);
+  const quitarFiltro = (clave) => setFiltros((f) => ({ ...f, [clave]: "" }));
   const activos = todos.filter(esActivo);
   const sinAsignar = activos.filter((t) => !t.idTecnico).length;
   const criticos = activos.filter((t) => t.prioridad === "CRITICA").length;
@@ -130,18 +144,34 @@ export default function H4ColaAtencion() {
       </TituloPagina>
       <div key={versionFiltros} onChange={alCambiarFiltro} className="mb-4 flex flex-wrap items-end gap-3">
         <Campo titulo="BUSCAR CÓDIGO O ASUNTO" valor="" placeholder="Buscar código o asunto" ayuda="" />
-        <Selector titulo="CATEGORÍA">
+        {/* key con el valor: si la × quita el filtro, el Selector (no controlado) vuelve a "Todas" */}
+        <Selector key={`cat-${filtros.idCategoria}`} titulo="CATEGORÍA" valor={filtros.idCategoria}>
           <option value="">Todas</option>
           {categorias.map((c) => (
             <option key={c.id} value={c.id}>{c.nombre}</option>
           ))}
         </Selector>
-        <Selector titulo="AMBIENTE">
+        <Selector key={`amb-${filtros.idAmbiente}`} titulo="AMBIENTE" valor={filtros.idAmbiente}>
           <option value="">Todos</option>
           {ambientes.map((a) => (
             <option key={a.id} value={a.id}>{a.nombre}</option>
           ))}
         </Selector>
+        <Selector key={`pri-${filtros.prioridad}`} titulo="PRIORIDAD" valor={filtros.prioridad}>
+          <option value="">Todas</option>
+          {Object.entries(PRIORIDADES).map(([clave, { texto }]) => (
+            <option key={clave} value={clave}>{texto}</option>
+          ))}
+        </Selector>
+        <Selector key={`est-${filtros.estado}`} titulo="ESTADO" valor={filtros.estado}>
+          <option value="">Todos en curso</option>
+          {ESTADOS_ACTIVOS.map((e) => (
+            <option key={e} value={e}>{ESTADOS[e].texto}</option>
+          ))}
+        </Selector>
+        {chips.map((c) => (
+          <FiltroSeleccionado key={c.clave} onQuitar={() => quitarFiltro(c.clave)}>{c.texto}</FiltroSeleccionado>
+        ))}
         <Boton variante="terciario" onClick={limpiarFiltros} >Limpiar filtros</Boton><div className="ml-auto"><Selector titulo="ORDEN">
           <option>Antigüedad</option>
           <option>Prioridad</option>

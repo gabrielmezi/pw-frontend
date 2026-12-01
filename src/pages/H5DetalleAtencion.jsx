@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Boton from "../estilo/Boton";
 import AreaTexto from "../estilo/AreaTexto";
 import Aviso from "../estilo/Aviso";
@@ -18,6 +18,8 @@ export default function H5DetalleAtencion() {
   const [params] = useSearchParams();
   const idParam = params.get("id");
   const { usuario } = useAuth();
+  // Resultado de Cambiar estado / Cerrar ticket (llega en el state de la navegación)
+  const { state } = useLocation();
   const caja = useRef(null);
   const [ticket, setTicket] = useState(null);
   const [delAmbiente, setDelAmbiente] = useState([]);
@@ -124,6 +126,10 @@ export default function H5DetalleAtencion() {
         <Boton variante="terciario" onClick={() => navigate(`/h5/historial?id=${ticket.id}`)}>Historial</Boton>
         </div>
       </div>
+      {state?.aviso && <div className="mb-6"><Aviso tono={state.aviso.tono}>{state.aviso.texto}</Aviso></div>}
+      {finalizado && !state?.aviso && (
+        <p className="-mt-3 mb-6 text-[13px] text-muted">Ticket finalizado: ya no admite cambios de estado ni cierre.</p>
+      )}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2.6fr)_minmax(260px,1fr)]">
         <div className="space-y-6">
           <Tarjeta titulo={`Bitácora · ${ticket.comentarios.length + 1} entradas`}>

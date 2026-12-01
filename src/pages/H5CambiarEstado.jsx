@@ -76,8 +76,9 @@ export default function H5CambiarEstado() {
         idUsuario: usuario.id,
         texto: `Estado cambiado a ${textoEstado(elegido)}. Motivo: ${motivo}.${retorno}`,
       });
-      // Si lo devolvió a la cola ya no está en su bandeja
-      navigate(elegido === "EN_COLA" ? "/h4/bandeja-tecnico" : `/h5/detalle-atencion?id=${id}`);
+      // Si lo devolvió a la cola ya no está en su bandeja; si no, el detalle se recarga con el nuevo estado
+      const aviso = { tono: "success", texto: `${codigoTicket(ticket)} pasó a ${textoEstado(elegido)}.` };
+      navigate(elegido === "EN_COLA" ? "/h4/bandeja-tecnico" : `/h5/detalle-atencion?id=${id}`, { state: { aviso } });
     } catch (e) {
       setError(e.message);
       setEnviando(false);
@@ -134,7 +135,7 @@ export default function H5CambiarEstado() {
       {error && <Aviso tono="danger">{error}</Aviso>}
       <div data-acciones className="flex flex-wrap items-center justify-end gap-3">
         <Boton onClick={() => navigate(volver)} variante="secundario">Cancelar</Boton>
-        <Boton onClick={guardar} disabled={!ticket || enviando} variante="primario">{enviando ? "Guardando…" : "Guardar estado"}</Boton>
+        <Boton onClick={guardar} disabled={!ticket || !elegido || enviando} variante="primario">{enviando ? "Guardando…" : "Guardar estado"}</Boton>
       </div>
     </Modal>
   );
