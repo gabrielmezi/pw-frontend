@@ -8,9 +8,10 @@ import Paginacion from "../estilo/Paginacion";
 import FiltroSeleccionado from "../estilo/FiltroSeleccionado";
 import TituloPagina from "../estilo/TituloPagina";
 import SupervisorLayout from "../components/SupervisorLayout";
+import { EtiquetaPrioridad } from "../components/EtiquetasTicket";
 import H2CatalogoVacio from "./H2CatalogoVacio";
 import { actualizarCategoria, getCategorias, getTickets } from "../services/api";
-import { esActivo, paginar, totalPaginas } from "../services/utilidades";
+import { PRIORIDADES, esActivo, horasEsperadas, paginar, totalPaginas } from "../services/utilidades";
 
 export default function H2Categorias() {
   const navigate = useNavigate();
@@ -20,6 +21,8 @@ export default function H2Categorias() {
   const [error, setError] = useState("");
   const [busqueda, setBusqueda] = useState("");
   const [soloActivas, setSoloActivas] = useState(true);
+  // Filtro "Prioridad: todas" (valor del enum o "" para todas)
+  const [prioridad, setPrioridad] = useState("");
   const [recarga, setRecarga] = useState(0);
   const [pagina, setPagina] = useState(1);
 
@@ -59,6 +62,7 @@ export default function H2Categorias() {
   const visibles = categorias.filter(
     (c) =>
       (!soloActivas || c.activa) &&
+      (!prioridad || c.prioridad === prioridad) &&
       (c.nombre.toLowerCase().includes(texto) || (c.descripcion ?? "").toLowerCase().includes(texto))
   );
   // Paginación local: el API devuelve todas las categorías
@@ -66,7 +70,7 @@ export default function H2Categorias() {
   const actual = Math.min(pagina, paginas);
   const filasPagina = paginar(visibles, actual);
   const activas = categorias.filter((c) => c.activa).length;
-  const filtrosActivos = (soloActivas ? 1 : 0) + (busqueda ? 1 : 0);
+  const filtrosActivos = (soloActivas ? 1 : 0) + (busqueda ? 1 : 0) + (prioridad ? 1 : 0);
 
   return (
     <SupervisorLayout pagina="categorias">
@@ -90,14 +94,27 @@ export default function H2Categorias() {
         ) : (
           <Boton variante="secundario" onClick={() => { setSoloActivas(true); setPagina(1); }}>Solo activas</Boton>
         )}
+        <select
+          aria-label="Filtrar por prioridad"
+          className="h-10 rounded-sm border border-border bg-white px-3 text-[13px] text-muted"
+          value={prioridad}
+          onChange={(e) => { setPrioridad(e.target.value); setPagina(1); }}
+        >
+          <option value="">Prioridad: todas</option>
+          {Object.entries(PRIORIDADES).map(([clave, { texto }]) => (
+            <option key={clave} value={clave}>Prioridad: {texto.toLowerCase()}</option>
+          ))}
+        </select>
         <span className="ml-auto text-[13px] text-muted">Filtros activos: {filtrosActivos}</span>
-        <Boton variante="terciario" onClick={() => { setBusqueda(""); setSoloActivas(false); setPagina(1); }}>Limpiar filtros</Boton>
+        <Boton variante="terciario" onClick={() => { setBusqueda(""); setSoloActivas(false); setPrioridad(""); setPagina(1); }}>Limpiar filtros</Boton>
       </div>
       {error && <div className="mb-4"><Aviso tono="danger">{error}</Aviso></div>}
       <Tabla titulo="Categorías de servicio">
         <thead>
           <tr>
             <th scope="col">CATEGORÍA · SUBCATEGORÍA</th>
+            <th scope="col">PRIORIDAD</th>
+            <th scope="col">TIEMPO ESPERADO</th>
             <th scope="col">TICKETS ABIERTOS</th>
             <th scope="col">ESTADO</th>
             <th scope="col">ACCIONES</th>
@@ -105,10 +122,10 @@ export default function H2Categorias() {
         </thead>
         <tbody>
           {cargando && (
-            <tr><td colSpan={4} className="text-muted">Cargando categorías…</td></tr>
+            <tr><td colSpan={6} className="text-muted">Cargando categorías…</td></tr>
           )}
           {!cargando && !error && visibles.length === 0 && (
-            <tr><td colSpan={4} className="text-muted">Ninguna categoría coincide con los filtros.</td></tr>
+            <tr><td colSpan={6} className="text-muted">Ninguna categoría coincide con los filtros.</td></tr>
           )}
           {filasPagina.map((c) => (
             <tr key={c.id}>
@@ -116,6 +133,8 @@ export default function H2Categorias() {
                 {c.nombre}
                 {c.descripcion && <span className="block text-xs font-normal text-muted">{c.descripcion}</span>}
               </td>
+              <td><EtiquetaPrioridad prioridad={c.prioridad} /></td>
+              <td className="whitespace-nowrap">{horasEsperadas(c) ? `${horasEsperadas(c)} h hábiles` : "—"}</td>
               <td>{abiertosDe(c.id)}</td>
               <td>
                 {c.activa ? <Etiqueta tono="success">Activa</Etiqueta> : <Etiqueta tono="muted">Inactiva</Etiqueta>}

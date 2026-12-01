@@ -10,7 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import { crearComentario, getTicket, getTickets } from "../services/api";
 import {
   PREFIJO_NOTA_INTERNA, antiguedad, codigoTicket, esActivo, esNotaInterna, formatearFecha,
-  formatearFechaHora, formatearHora, iniciales, leerCampo, textoComentario, textoEstado, textoPlazo,
+  describirAmbiente, formatearFechaHora, formatearHora, iniciales, leerCampo, textoComentario, textoEstado, textoPlazo,
 } from "../services/utilidades";
 
 export default function H5DetalleAtencion() {
@@ -220,7 +220,7 @@ export default function H5DetalleAtencion() {
           </Tarjeta>
           <Tarjeta titulo="Ambiente">
             <h2 className="text-xl font-semibold font-mono text-primary">{ticket.ambiente?.nombre ?? "Sin ambiente"}</h2>
-            <p>{ticket.ambiente?.ubicacion ?? "—"} · Campus Monterrico</p>
+            <p className="text-[13px] text-muted">{describirAmbiente(ticket.ambiente, { conCapacidad: true, conSede: true }) || "—"}</p>
             {ticket.ambiente && (
               <p>
                 {abiertosAmbiente} tickets abiertos en este ambiente

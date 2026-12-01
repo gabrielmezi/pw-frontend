@@ -17,6 +17,8 @@ async function request(path, options = {}) {
   if (!resp.ok) {
     const error = new Error(data.msg || `Error ${resp.status}`)
     error.status = resp.status
+    // Datos extra del API (p. ej. intentosRestantes o bloqueadoHasta en /login)
+    error.data = data
     throw error
   }
   return data
@@ -52,6 +54,7 @@ export function desactivarCategoria(id) {
 export function getAmbientes() {
   return request("/ambientes")
 }
+// data: { nombre, ubicacion, tipo, pabellon, piso, sede, capacidad }
 export function crearAmbiente(data) {
   return request("/ambientes", { method: "POST", body: JSON.stringify(data) })
 }
@@ -105,4 +108,9 @@ export function crearUsuario(data) {
 // Solo se actualizan los campos enviados; responde { msg, usuario }
 export function actualizarUsuario(id, data) {
   return request(`/usuarios/${id}`, { method: "PUT", body: JSON.stringify(data) })
+}
+// PUT /usuarios/:id/password { actual, nueva }
+// 200 { msg } · 400 nueva débil · 401 actual incorrecta · 404 usuario no existe
+export function cambiarPassword(id, actual, nueva) {
+  return request(`/usuarios/${id}/password`, { method: "PUT", body: JSON.stringify({ actual, nueva }) })
 }

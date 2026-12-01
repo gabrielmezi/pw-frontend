@@ -10,7 +10,7 @@ export default function Campo({titulo, valor, placeholder, ayuda, error, tipo = 
         data-error={error}
         readOnly={soloLectura}
       />
-      <span className="text-[13px] text-muted empty:hidden">{ayuda}</span>
+      <span data-error={error} className="text-[13px] text-muted empty:hidden data-[error=true]:text-danger">{ayuda}</span>
     </label>
   );
 }

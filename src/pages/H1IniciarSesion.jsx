@@ -7,7 +7,8 @@ import Tarjeta from "../estilo/Tarjeta";
 import PublicoLayout from "../components/PublicoLayout";
 import { useAuth } from "../context/AuthContext";
 import { getUsuario, login } from "../services/api";
-import { leerCampo, rutaInicio } from "../services/utilidades";
+import NotaInformativa from "../estilo/NotaInformativa";
+import { formatearHora, leerCampo, rutaInicio } from "../services/utilidades";
 
 export default function H1IniciarSesion() {
   const navigate = useNavigate();
@@ -21,6 +22,8 @@ export default function H1IniciarSesion() {
   const [error, setError] = useState("");
   // true cuando el API rechazó las credenciales (401): marca el campo en rojo
   const [credencialesInvalidas, setCredencialesInvalidas] = useState(false);
+  // Fecha hasta la que la cuenta queda bloqueada (423 de POST /login)
+  const [bloqueadoHasta, setBloqueadoHasta] = useState(null);
 
   async function ingresar() {
     const email = leerCampo(formulario.current, "CORREO INSTITUCIONAL");
@@ -31,6 +34,7 @@ export default function H1IniciarSesion() {
     setEnviando(true);
     setError("");
     setCredencialesInvalidas(false);
+    setBloqueadoHasta(null);
     try {
       const data = await login(email, password);
       // POST /login devuelve { id, nombre, email, rol }: se completa con GET /usuarios/:id
@@ -46,10 +50,17 @@ export default function H1IniciarSesion() {
       // Redirección a la vista principal según el rol
       navigate(rutaInicio(data.usuario));
     } catch (e) {
-      // 401 = correo o contraseña incorrectos; cualquier otro error, se muestra tal cual
-      if (e.status === 401) {
+      // 423 = cuenta bloqueada · 401 = credenciales inválidas (con intentos restantes si el correo existe)
+      if (e.status === 423) {
+        setBloqueadoHasta(e.data?.bloqueadoHasta ?? null);
+      } else if (e.status === 401) {
         setCredencialesInvalidas(true);
-        setError("Correo o contraseña incorrectos.");
+        const restantes = e.data?.intentosRestantes;
+        setError(
+          typeof restantes === "number"
+            ? `Correo o contraseña incorrectos. Te ${restantes === 1 ? "queda 1 intento" : `quedan ${restantes} intentos`} antes del bloqueo temporal.`
+            : "Correo o contraseña incorrectos."
+        );
       } else {
         setError(e.message === "Failed to fetch" ? "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo otra vez." : e.message);
       }
@@ -64,6 +75,19 @@ export default function H1IniciarSesion() {
           <p className="text-[13px] text-muted">Ingresa con tu correo institucional.</p>
           {state?.mensaje && <Aviso tono="success">{state.mensaje}</Aviso>}
           {error && <Aviso tono="danger">{error}</Aviso>}
+          {/* Cuenta bloqueada (mensaje del mockup 1.2) con sus dos salidas */}
+          {bloqueadoHasta && (
+            <div className="space-y-3">
+              <Aviso tono="warning">
+                Cuenta bloqueada por 15 minutos tras cinco intentos fallidos. Podrás ingresar a las{" "}
+                {formatearHora(bloqueadoHasta)} o restablecer tu contraseña ahora.
+              </Aviso>
+              <div data-acciones className="flex flex-wrap items-center gap-3">
+                <Boton variante="primario" onClick={() => navigate("/h1/recuperar-contrasena")}>Restablecer contraseña</Boton>
+                <a href="mailto:soporte.campus@ulima.edu.pe" className="text-[13px] font-medium text-primary hover:underline">Escribir a soporte</a>
+              </div>
+            </div>
+          )}
           {/* Mientras se valida la sesión, campos y enlaces quedan deshabilitados */}
           <fieldset disabled={enviando} className="space-y-4 disabled:opacity-70">
           <Campo
@@ -113,6 +137,9 @@ export default function H1IniciarSesion() {
             supervisores reciben una invitación del área de Infraestructura y
             definen su contraseña al aceptarla.
           </p>
+          <NotaInformativa titulo="">
+            <p>Tras cinco intentos fallidos la cuenta se bloquea por 15 minutos.</p>
+          </NotaInformativa>
         </aside>
       </div>
     </PublicoLayout>

@@ -7,7 +7,7 @@ import Aviso from "../estilo/Aviso";
 import Modal from "../estilo/Modal";
 import { useAuth } from "../context/AuthContext";
 import { actualizarTicket, crearComentario, getTicket } from "../services/api";
-import { HORAS_POR_PRIORIDAD, antiguedad, codigoTicket, esActivo, fueraDePlazo, leerCampo } from "../services/utilidades";
+import { antiguedad, horasTicket, codigoTicket, esActivo, fueraDePlazo, leerCampo } from "../services/utilidades";
 
 const TITULO_SOLUCION = "SOLUCIÓN APLICADA (OBLIGATORIA)";
 
@@ -68,7 +68,7 @@ export default function H5CerrarTicket() {
           {ticket && (
             // Comparado con el tiempo esperado de su prioridad (2 h / 8 h / 24 h / 72 h)
             <p className={`text-[13px] ${fueraDePlazo(ticket) ? "text-danger" : "text-success"}`}>
-              {fueraDePlazo(ticket) ? "Fuera" : "Dentro"} del tiempo esperado ({HORAS_POR_PRIORIDAD[ticket.prioridad]} h)
+              {fueraDePlazo(ticket) ? "Fuera" : "Dentro"} del tiempo esperado ({horasTicket(ticket)} h)
             </p>
           )}
         </section>

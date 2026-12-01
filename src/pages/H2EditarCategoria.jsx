@@ -4,7 +4,9 @@ import Boton from "../estilo/Boton";
 import Aviso from "../estilo/Aviso";
 import Tarjeta from "../estilo/Tarjeta";
 import SupervisorLayout from "../components/SupervisorLayout";
+import { EtiquetaPrioridad } from "../components/EtiquetasTicket";
 import { actualizarCategoria, crearCategoria, getCategoria } from "../services/api";
+import { HORAS_POR_PRIORIDAD, PRIORIDADES } from "../services/utilidades";
 
 // Sin ?id crea una categoría (POST); con ?id edita la existente (PUT)
 export default function H2EditarCategoria() {
@@ -14,6 +16,10 @@ export default function H2EditarCategoria() {
   const [nombre, setNombre] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [activa, setActiva] = useState(true);
+  const [prioridad, setPrioridad] = useState("MEDIA");
+  // Horas como texto del input; vacío = usar el de la prioridad
+  const [tiempo, setTiempo] = useState("");
+  const [errorTiempo, setErrorTiempo] = useState("");
   const [cargando, setCargando] = useState(Boolean(id));
   const [guardando, setGuardando] = useState(false);
   const [errorNombre, setErrorNombre] = useState(false);
@@ -30,6 +36,8 @@ export default function H2EditarCategoria() {
         setNombre(actual.nombre);
         setDescripcion(actual.descripcion ?? "");
         setActiva(actual.activa);
+        setPrioridad(actual.prioridad ?? "MEDIA");
+        setTiempo(actual.tiempoEsperado != null ? String(actual.tiempoEsperado) : "");
       } catch (e) {
         if (activo) setError(e.message);
       } finally {
@@ -41,15 +49,21 @@ export default function H2EditarCategoria() {
   }, [id]);
 
   async function guardar() {
-    if (!nombre.trim()) {
-      setErrorNombre(true);
+    // Validación en línea: nombre obligatorio y tiempo esperado entero > 0 (si se indica)
+    const faltaNombre = !nombre.trim();
+    const horas = tiempo.trim() === "" ? null : Number(tiempo);
+    const tiempoInvalido = horas !== null && (!Number.isInteger(horas) || horas <= 0);
+    setErrorNombre(faltaNombre);
+    setErrorTiempo(tiempoInvalido ? "Debe ser un número entero mayor que cero." : "");
+    const marcados = Number(faltaNombre) + Number(tiempoInvalido);
+    if (marcados > 0) {
+      setError(`revisa ${marcados === 1 ? "el campo marcado" : `los ${marcados} campos marcados`}.`);
       return;
     }
-    setErrorNombre(false);
     setGuardando(true);
     setError("");
     try {
-      const data = { nombre: nombre.trim(), descripcion: descripcion.trim() || null, activa };
+      const data = { nombre: nombre.trim(), descripcion: descripcion.trim() || null, activa, prioridad, tiempoEsperado: horas };
       if (id) await actualizarCategoria(id, data);
       else await crearCategoria(data);
       navigate("/h2/categorias");
@@ -84,6 +98,40 @@ export default function H2EditarCategoria() {
             />
             {errorNombre && <span className="text-[13px] text-danger">El nombre es obligatorio.</span>}
           </label>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
+              <span>PRIORIDAD POR DEFECTO</span>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Prioridad por defecto">
+                {Object.entries(PRIORIDADES).map(([clave, { texto }]) => (
+                  <button
+                    key={clave}
+                    type="button"
+                    role="radio"
+                    aria-checked={prioridad === clave}
+                    onClick={() => setPrioridad(clave)}
+                    className={`min-h-10 rounded-sm border px-3 text-[13px] ${prioridad === clave ? "" : "border-border bg-white text-muted hover:bg-gray-100"}`}
+                  >
+                    {prioridad === clave ? <EtiquetaPrioridad prioridad={clave} /> : texto}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
+              <span>TIEMPO ESPERADO (HORAS)</span>
+              <input
+                className={`${claseCampo} min-h-10 ${errorTiempo ? "border-danger" : ""}`}
+                type="number"
+                min="1"
+                step="1"
+                placeholder={String(HORAS_POR_PRIORIDAD[prioridad])}
+                value={tiempo}
+                onChange={(e) => setTiempo(e.target.value)}
+              />
+              <span className={`text-[13px] ${errorTiempo ? "text-danger" : ""}`}>
+                {errorTiempo || `Vacío = ${HORAS_POR_PRIORIDAD[prioridad]} h, el de la prioridad ${PRIORIDADES[prioridad].texto.toLowerCase()}.`}
+              </span>
+            </label>
+          </div>
           <label className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
             <span>DESCRIPCIÓN</span>
             <textarea
@@ -107,6 +155,19 @@ export default function H2EditarCategoria() {
             <Boton variante="secundario" onClick={() => navigate("/h2/categorias")}>Cancelar</Boton>
           </div>
         </Tarjeta>
+        <aside className="space-y-6">
+          <Tarjeta titulo="Efecto del tiempo esperado">
+            <p className="text-[13px] text-muted">
+              El tiempo esperado define cuándo un ticket de esta categoría aparece como fuera de plazo en
+              la cola y en la bandeja, mientras conserve la prioridad por defecto. Si el supervisor cambia
+              la prioridad de un ticket, se usa el tiempo de esa prioridad.
+            </p>
+            <div className="border-t border-border pt-3 text-[13px]">
+              <p className="mb-1 text-[11px] font-medium text-muted">REFERENCIA ACTUAL</p>
+              <p>Crítica 2 h · Alta 8 h · Media 24 h · Baja 72 h hábiles</p>
+            </div>
+          </Tarjeta>
+        </aside>
       </div>
     </SupervisorLayout>
   );

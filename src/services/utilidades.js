@@ -22,9 +22,35 @@ export const PRIORIDADES = {
 // la página de inicio: crítica 2 h · alta 8 h · media 24 h · baja 72 h)
 export const HORAS_POR_PRIORIDAD = { CRITICA: 2, ALTA: 8, MEDIA: 24, BAJA: 72 }
 
+// Tiempo esperado de una categoría: el suyo propio o, si no tiene, el de su prioridad
+export function horasEsperadas(categoria) {
+  if (!categoria) return null
+  return categoria.tiempoEsperado ?? HORAS_POR_PRIORIDAD[categoria.prioridad] ?? null
+}
+
+// "Aula · Pabellón A · piso 2 · capacidad 68 · Campus Monterrico" (omite lo que falte)
+export function describirAmbiente(ambiente, { conCapacidad = false, conSede = false } = {}) {
+  if (!ambiente) return ""
+  return [
+    ambiente.tipo,
+    ambiente.pabellon && `Pabellón ${ambiente.pabellon}`,
+    ambiente.piso != null && `piso ${ambiente.piso}`,
+    conCapacidad && ambiente.capacidad != null && `capacidad ${ambiente.capacidad}`,
+    conSede && ambiente.sede,
+  ].filter(Boolean).join(" · ") || ambiente.ubicacion || ""
+}
+
 // Fecha límite de atención de un ticket según su prioridad
+// Si el ticket conserva la prioridad por defecto de su categoría y esta define
+// un tiempo esperado propio, se usa ese; si no, el de la prioridad del ticket.
+export function horasTicket(ticket) {
+  const categoria = ticket.categoria
+  const usaCategoria = categoria?.tiempoEsperado && categoria.prioridad === ticket.prioridad
+  return usaCategoria ? categoria.tiempoEsperado : HORAS_POR_PRIORIDAD[ticket.prioridad] ?? 24
+}
+
 export function limiteAtencion(ticket) {
-  const horas = HORAS_POR_PRIORIDAD[ticket.prioridad] ?? 24
+  const horas = horasTicket(ticket)
   return new Date(new Date(ticket.fechaCreacion).getTime() + horas * 60 * 60 * 1000)
 }
 

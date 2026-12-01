@@ -13,7 +13,7 @@ import TituloPagina from "../estilo/TituloPagina";
 import UsuarioLayout from "../components/UsuarioLayout";
 import { useAuth } from "../context/AuthContext";
 import { crearTicket, getAmbientes, getCategorias, getTickets } from "../services/api";
-import { antiguedad, codigoTicket, esActivo, leerCampo, tituloDelCampo } from "../services/utilidades";
+import { PRIORIDADES, antiguedad, codigoTicket, describirAmbiente, esActivo, horasEsperadas, leerCampo, tituloDelCampo } from "../services/utilidades";
 
 const MAX_DESCRIPCION = 600;
 
@@ -71,7 +71,7 @@ export default function H3NuevoTicket() {
     : errorCatalogo
       ? "No se pudieron cargar los ambientes."
       : ambiente
-        ? `${ambiente.nombre} · ${ambiente.ubicacion ?? ""}`
+        ? describirAmbiente(ambiente) || ambiente.nombre
         : ambientes.length
           ? "Escribe el código o la ubicación y elige de la lista (opcional)."
           : "No hay ambientes registrados.";
@@ -95,7 +95,7 @@ export default function H3NuevoTicket() {
     setEnviando(true);
     setError("");
     try {
-      // La prioridad la ajusta el supervisor; el API usa MEDIA por defecto
+      // Sin prioridad en el body: el API usa la de la categoría (el supervisor puede ajustarla)
       const data = await crearTicket({
         titulo,
         descripcion,
@@ -163,8 +163,11 @@ export default function H3NuevoTicket() {
                   onCambiar={setTextoAmbiente}
                   deshabilitado={cargando || Boolean(errorCatalogo)}
                 />
+                {/* Prioridad por defecto de la categoría elegida (la ajusta el supervisor) */}
                 <PrioridadSugerida
-                  prioridad= "Media"
+                  texto={categoria ? PRIORIDADES[categoria.prioridad]?.texto : ""}
+                  tono={categoria ? PRIORIDADES[categoria.prioridad]?.tono : undefined}
+                  detalle={categoria ? "Sugerida por la categoría" : "Elige una categoría"}
                 />
               </div>
               <Campo
@@ -199,8 +202,9 @@ export default function H3NuevoTicket() {
             </Tarjeta>
             <NotaInformativa titulo="Tiempo esperado para esta categoría">
               <p>
-                {categoria ? `${categoria.nombre}: ` : ""}el supervisor revisa la prioridad y asigna un técnico
-                habilitado en la categoría.
+                {categoria
+                  ? `Prioridad ${PRIORIDADES[categoria.prioridad]?.texto.toLowerCase() ?? "media"}: atención dentro de ${horasEsperadas(categoria)} horas hábiles desde el registro.`
+                  : "Elige una categoría para ver el tiempo de atención esperado."}
               </p>
             </NotaInformativa>
           </aside>

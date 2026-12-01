@@ -10,8 +10,8 @@ import UsuarioLayout from "../components/UsuarioLayout";
 import TecnicoLayout from "../components/TecnicoLayout";
 import SupervisorLayout from "../components/SupervisorLayout";
 import { useAuth } from "../context/AuthContext";
-import { actualizarUsuario, getAmbientes, getTickets, getUsuario } from "../services/api";
-import { UNIDADES, esActivo, iniciales, leerCampo, nombreCompleto, validarTelefono } from "../services/utilidades";
+import { actualizarUsuario, cambiarPassword, getAmbientes, getTickets, getUsuario } from "../services/api";
+import { UNIDADES, esActivo, iniciales, leerCampo, nombreCompleto, validarPassword, validarTelefono } from "../services/utilidades";
 
 // Se usa el layout que corresponde al rol (los tres son de la maqueta)
 const LAYOUT_POR_ROL = {
@@ -40,8 +40,13 @@ export default function H1MiCuenta() {
   const [avisoDatos, setAvisoDatos] = useState(null);
   const [errores, setErrores] = useState({});
   const [guardando, setGuardando] = useState(false);
-  // "Actualizar contraseña" aún no tiene endpoint
-  const [avisoClave, setAvisoClave] = useState("");
+  // "Cambiar contraseña": aviso general { tono, texto }, errores por campo y estado de envío
+  const [avisoClave, setAvisoClave] = useState(null);
+  const [erroresClave, setErroresClave] = useState({});
+  const [cambiandoClave, setCambiandoClave] = useState(false);
+  // Al cambiar, los campos de contraseña (no controlados) se vacían
+  const [versionClave, setVersionClave] = useState(0);
+  const formularioClave = useRef(null);
   // Al cambiar, los campos (no controlados) vuelven a montarse con los datos del API
   const [versionForm, setVersionForm] = useState(0);
   // Contenedor de los campos (no controlados) de "Datos personales"
@@ -105,6 +110,39 @@ export default function H1MiCuenta() {
     setVersionForm((v) => v + 1);
     setAvisoDatos(null);
     setErrores({});
+  }
+
+  // PUT /usuarios/:id/password: valida en el formulario y luego en el API
+  async function cambiarClave() {
+    const form = formularioClave.current;
+    const actual = leerCampo(form, "ACTUAL");
+    const nueva = leerCampo(form, "NUEVA");
+    const confirmacion = leerCampo(form, "CONFIRMAR");
+    const encontrados = {};
+    if (!actual) encontrados.actual = "Ingresa tu contraseña actual.";
+    const errorNueva = validarPassword(nueva);
+    if (errorNueva) encontrados.nueva = errorNueva;
+    else if (nueva === actual) encontrados.nueva = "Debe ser distinta de la actual.";
+    if (confirmacion !== nueva) encontrados.confirmacion = "Las contraseñas no coinciden.";
+    setErroresClave(encontrados);
+    if (Object.keys(encontrados).length > 0) {
+      setAvisoClave({ tono: "danger", texto: "Revisa los campos marcados." });
+      return;
+    }
+    setCambiandoClave(true);
+    setAvisoClave(null);
+    try {
+      await cambiarPassword(sesion.id, actual, nueva);
+      setVersionClave((v) => v + 1);
+      setAvisoClave({ tono: "success", texto: "Contraseña actualizada. Úsala la próxima vez que inicies sesión." });
+    } catch (err) {
+      // 401: la actual no coincide → se marca ese campo; 400: la nueva no cumple la regla
+      if (err.status === 401) setErroresClave({ actual: err.message });
+      if (err.status === 400) setErroresClave({ nueva: err.message });
+      setAvisoClave({ tono: "danger", texto: err.message });
+    } finally {
+      setCambiandoClave(false);
+    }
   }
 
   // PUT /usuarios/:id con los datos del formulario
@@ -182,13 +220,13 @@ export default function H1MiCuenta() {
           </div>
           <div className="space-y-4 border-t border-border pt-6">
             <h2 className="text-xl font-semibold">Cambiar contraseña</h2>
-            <div className="grid gap-5 sm:grid-cols-3">
-              <Campo titulo="ACTUAL" tipo="password" valor="" />
-              <Campo titulo="NUEVA" tipo="password" valor="" />
-              <Campo titulo="CONFIRMAR" tipo="password" valor="" />
+            <div key={versionClave} ref={formularioClave} className="grid gap-5 sm:grid-cols-3">
+              <Campo titulo="ACTUAL" tipo="password" valor="" error={Boolean(erroresClave.actual)} ayuda={erroresClave.actual ?? ""} />
+              <Campo titulo="NUEVA" tipo="password" valor="" error={Boolean(erroresClave.nueva)} ayuda={erroresClave.nueva ?? "Mínimo 8 caracteres, con una mayúscula y un número."} />
+              <Campo titulo="CONFIRMAR" tipo="password" valor="" error={Boolean(erroresClave.confirmacion)} ayuda={erroresClave.confirmacion ?? ""} />
             </div>
-            {avisoClave && <Aviso tono="warning">{avisoClave}</Aviso>}
-            <Boton variante="primario" onClick={() => setAvisoClave("Función no disponible en esta versión. Contacta a soporte: soporte.campus@ulima.edu.pe")}>Actualizar contraseña</Boton>
+            {avisoClave && <Aviso tono={avisoClave.tono}>{avisoClave.texto}</Aviso>}
+            <Boton variante="primario" disabled={cambiandoClave} onClick={cambiarClave}>{cambiandoClave ? "Actualizando…" : "Actualizar contraseña"}</Boton>
           </div>
         </Tarjeta>
         <aside className="space-y-6">

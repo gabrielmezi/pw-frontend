@@ -5,7 +5,7 @@ import Aviso from "../estilo/Aviso";
 import UsuarioLayout from "../components/UsuarioLayout";
 import { EtiquetaEstado, EtiquetaPrioridad } from "../components/EtiquetasTicket";
 import { getTicket } from "../services/api";
-import { HORAS_POR_PRIORIDAD, codigoTicket, formatearFecha, formatearHora, limiteAtencion } from "../services/utilidades";
+import { codigoTicket, horasTicket, formatearFecha, formatearHora, limiteAtencion } from "../services/utilidades";
 
 // Se llega aquí desde "Registrar ticket" con ?id del ticket recién creado
 export default function H3ConfirmacionTicket() {
@@ -37,7 +37,7 @@ export default function H3ConfirmacionTicket() {
   }
 
   const limite = ticket ? limiteAtencion(ticket) : null;
-  const horas = ticket ? HORAS_POR_PRIORIDAD[ticket.prioridad] : 0;
+  const horas = ticket ? horasTicket(ticket) : 0;
 
   return (
     <UsuarioLayout pagina="mis-tickets">
