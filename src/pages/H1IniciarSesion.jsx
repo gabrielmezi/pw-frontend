@@ -129,6 +129,12 @@ export default function H1IniciarSesion() {
           <p className="text-center text-[13px] text-muted">
             ¿No tienes cuenta? <Boton onClick={() => navigate("/h1/registro")} variante="terciario">Regístrate</Boton>
           </p>
+          {/* Cuentas de prueba del seed (una por rol) */}
+          <div className="space-y-1 border-t border-border pt-3 text-center font-mono text-[11px] text-muted">
+            <p>admin@ulima.edu.pe / Admin123</p>
+            <p>carlos@ulima.edu.pe / Tecnico123</p>
+            <p>juan@ulima.edu.pe / User1234</p>
+          </div>
         </Tarjeta>
         <aside className="space-y-4">
           <h3 className="text-base font-semibold">Acceso por rol</h3>
