@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 export default function H2CatalogoVacio() {
   const navigate = useNavigate();
   return (
-    <div className="flex items-center ml-[550px] mt-[200px] bg-[#F4F6F8]">
+    <div className="flex min-h-screen items-center justify-center bg-[#F4F6F8]">
       <div>
         <p className="text-xs text-gray-500 font-bold">ESTADO VACÍO · CATÁLOGO SIN CATEGORÍAS</p>
         <div className="mt-4 bg-white border border-[#D6DEE5] p-2 w-[500px] h-[250px] rounded-sm">

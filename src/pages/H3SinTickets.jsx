@@ -7,6 +7,8 @@ export default function H3SinTickets() {
   const navigate = useNavigate();
   return (
     <UsuarioLayout pagina="mis-tickets">
+      {/* Centrado horizontal y vertical en el área de contenido */}
+      <div className="flex min-h-[70vh] items-center justify-center">
       <div className="w-full max-w-md">
         <Tarjeta>
           <h1 className="mb-4 text-sm font-medium text-muted">ESTADO VACÍO · SIN TICKETS</h1>
@@ -23,6 +25,7 @@ export default function H3SinTickets() {
             </div>
           </Tarjeta>
         </Tarjeta>
+      </div>
       </div>
     </UsuarioLayout>
   );
