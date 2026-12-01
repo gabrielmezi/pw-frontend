@@ -41,7 +41,9 @@ export default function H3ConfirmacionTicket() {
 
   return (
     <UsuarioLayout pagina="mis-tickets">
-      <section className="mx-auto max-w-4xl space-y-5 rounded-sm border border-border bg-white px-5 py-8 text-center sm:p-8">
+      {/* Tarjeta centrada en el área de contenido, como en el mockup 3.2 */}
+      <div className="flex min-h-[70vh] items-center justify-center">
+      <section className="w-full max-w-3xl space-y-5 rounded-sm border border-border bg-white px-5 py-8 text-center sm:p-8">
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-sm border border-success bg-success/10 text-2xl font-semibold text-success">✓</div>
           <h2 className="text-xl font-semibold">Tu ticket quedó registrado</h2>
           <p className="text-[13px] text-muted">
@@ -54,7 +56,7 @@ export default function H3ConfirmacionTicket() {
             <>
           <div className="mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-3 rounded-sm border border-primary bg-primary-soft px-5 py-3 text-primary">
             <span className="font-mono text-2xl font-semibold sm:text-[30px]">{codigo}</span>
-            <Boton variante="heredado" onClick={copiar}>{copiado ? "Copiado" : "Copiar"}</Boton>
+            <button type="button" onClick={copiar} className="min-h-7 rounded-sm border border-primary bg-white px-2 text-xs font-medium text-primary hover:bg-primary-soft">{copiado ? "Copiado" : "Copiar"}</button>
           </div>
           <div className="grid gap-3 text-left md:grid-cols-3">
           <div className="space-y-1 rounded-sm border border-border p-3">
@@ -80,6 +82,7 @@ export default function H3ConfirmacionTicket() {
             <Boton onClick={() => navigate("/h3/mis-tickets")} variante="secundario">Ir a mis tickets</Boton>
           </div>
       </section>
+      </div>
     </UsuarioLayout>
   );
 }

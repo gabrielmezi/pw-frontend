@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import Boton from "../estilo/Boton";
 import Aviso from "../estilo/Aviso";
 import Tarjeta from "../estilo/Tarjeta";
-import TituloPagina from "../estilo/TituloPagina";
 import SupervisorLayout from "../components/SupervisorLayout";
 import { actualizarCategoria, crearCategoria, getCategoria } from "../services/api";
 
@@ -66,9 +65,13 @@ export default function H2EditarCategoria() {
 
   return (
     <SupervisorLayout pagina="categorias">
-      <TituloPagina titulo={titulo} descripcion={`Categorías · ${titulo}`}></TituloPagina>
-      <div className="max-w-3xl">
-        <Tarjeta titulo="Datos de la categoría">
+      <p className="mb-2 text-xs text-muted">
+        Categorías · <span className="text-ink">{titulo}</span>
+      </p>
+      <h1 className="mb-6 text-[28px] leading-8 font-semibold">{titulo}</h1>
+      {error && <div className="mb-4"><Aviso tono="danger">No se pudo guardar: {error}</Aviso></div>}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2.6fr)_minmax(260px,1fr)]">
+        <Tarjeta>
           {cargando && <p className="text-[13px] text-muted">Cargando categoría…</p>}
           <label className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
             <span>NOMBRE</span>
@@ -99,7 +102,6 @@ export default function H2EditarCategoria() {
             <input type="checkbox" className="h-4 w-4 accent-primary" checked={activa} onChange={(e) => setActiva(e.target.checked)} />
             Categoría activa · disponible al registrar tickets
           </label>
-          {error && <Aviso tono="danger">{error}</Aviso>}
           <div data-acciones className="flex flex-wrap items-center gap-3">
             <Boton variante="primario" onClick={guardar} disabled={guardando || cargando}>{guardando ? "Guardando…" : "Guardar categoría"}</Boton>
             <Boton variante="secundario" onClick={() => navigate("/h2/categorias")}>Cancelar</Boton>

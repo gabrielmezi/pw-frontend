@@ -13,6 +13,9 @@ export default function Boton({ children, variante = "primario", ...props }) {
     clasesVariante = "border-transparent bg-transparent px-1 text-primary hover:bg-gray-200";
   } else if (variante === "peligro") {
     clasesVariante = "border-danger bg-danger px-4 text-white hover:bg-red-800";
+  } else if (variante === "terciarioPeligro") {
+    // Acción destructiva en línea (p. ej. "Desactivar" en una tabla)
+    clasesVariante = "border-transparent bg-transparent px-1 text-danger hover:bg-red-50";
   } else if (variante === "heredado") {
     clasesVariante = "border-current bg-transparent px-4 text-inherit hover:bg-inherit";
   }

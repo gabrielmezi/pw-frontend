@@ -208,7 +208,7 @@ export default function H4ColaAtencion() {
           <Boton variante="secundario" onClick={asignar} >Asignar a técnico</Boton>
           <Boton variante="heredado" onClick={() => accionIndividual("/h4/cambiar-prioridad")} >Cambiar prioridad</Boton>
           <Boton variante="heredado" onClick={() => navigate(`/h4/devolver-cola?ids=${seleccion.join(",")}`)} >Devolver a la cola</Boton>
-          <Boton variante="secundario" onClick={() => setSeleccion([])}>Quitar selección</Boton>
+          <button type="button" onClick={() => setSeleccion([])} className="min-h-10 rounded-sm px-2 text-[13px] text-white/90 hover:bg-white/10 hover:text-white">Quitar selección</button>
         </div>
       )}
     </SupervisorLayout>

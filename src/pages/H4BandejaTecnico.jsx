@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Boton from "../estilo/Boton";
 import Selector from "../estilo/Selector";
+import BotonFiltro from "../estilo/BotonFiltro";
 import Etiqueta from "../estilo/Etiqueta";
 import Aviso from "../estilo/Aviso";
 import Tabla from "../estilo/Tabla";
@@ -11,7 +12,7 @@ import { EtiquetaEstado, EtiquetaPrioridad } from "../components/EtiquetasTicket
 import H4BandejaVacia from "./H4BandejaVacia";
 import { useAuth } from "../context/AuthContext";
 import { getCategorias, getTickets } from "../services/api";
-import { PRIORIDADES, antiguedad, codigoTicket, esActivo, esHoy, formatearFecha, fueraDePlazo, tituloDelCampo } from "../services/utilidades";
+import { PRIORIDADES, antiguedad, codigoTicket, esActivo, esHoy, formatearFecha, fueraDePlazo, textoPlazo, tituloDelCampo } from "../services/utilidades";
 
 export default function H4BandejaTecnico() {
   const navigate = useNavigate();
@@ -72,11 +73,12 @@ export default function H4BandejaTecnico() {
           new Date(a.fechaCreacion) - new Date(b.fechaCreacion)
     );
 
-  // Columna PLAZO: tiempo transcurrido o fecha de cierre
+  // Columna PLAZO: vence en / vencido hace (en rojo) o la fecha de cierre
   function plazo(t) {
-    if (t.estado === "CERRADO") return `Cerrado el ${formatearFecha(t.fechaCierre)}`;
-    if (t.estado === "CANCELADO") return "Cancelado";
-    return `Hace ${antiguedad(t.fechaCreacion)}`;
+    if (t.estado === "CERRADO") return <span className="text-muted">Cerrado el {formatearFecha(t.fechaCierre)}</span>;
+    if (t.estado === "CANCELADO") return <span className="text-muted">Cancelado</span>;
+    const p = textoPlazo(t);
+    return <span className={p.vencido ? "text-danger" : "text-muted"}>{p.texto}</span>;
   }
 
   return (
@@ -95,12 +97,14 @@ export default function H4BandejaTecnico() {
         className="mb-4 flex flex-wrap items-end gap-3"
         onChange={(e) => tituloDelCampo(e.target) === "Orden" && setOrden(e.target.value)}
       >
-        <Boton variante={filtro === "todos" ? "primario" : "secundario"} onClick={() => setFiltro("todos")}>Todos ({tickets.length})</Boton>
-        <Boton variante={filtro === "atencion" ? "primario" : "secundario"} onClick={() => setFiltro("atencion")}>En atención ({enAtencion.length})</Boton>
-        <Boton variante={filtro === "criticos" ? "primario" : "secundario"} onClick={() => setFiltro("criticos")}>Solo críticos ({criticos.length})</Boton>
-        <Boton variante={filtro === "plazo" ? "primario" : "secundario"} onClick={() => setFiltro("plazo")}>Fuera de plazo ({atrasados.length})</Boton>
-        <Boton variante={filtro === "hoy" ? "primario" : "secundario"} onClick={() => setFiltro("hoy")}>Registrados hoy ({deHoy.length})</Boton>
-        <Boton variante={filtro === "resueltos" ? "primario" : "secundario"} onClick={() => setFiltro("resueltos")}>Resueltos hoy ({resueltosHoy.length})</Boton>
+        <div className="flex flex-wrap items-center gap-2">
+          <BotonFiltro activo={filtro === "todos"} onClick={() => setFiltro("todos")}>Todos ({tickets.length})</BotonFiltro>
+          <BotonFiltro activo={filtro === "atencion"} onClick={() => setFiltro("atencion")}>En atención ({enAtencion.length})</BotonFiltro>
+          <BotonFiltro activo={filtro === "criticos"} onClick={() => setFiltro("criticos")}>Solo críticos ({criticos.length})</BotonFiltro>
+          <BotonFiltro activo={filtro === "plazo"} onClick={() => setFiltro("plazo")}>Fuera de plazo ({atrasados.length})</BotonFiltro>
+          <BotonFiltro activo={filtro === "hoy"} onClick={() => setFiltro("hoy")}>Hoy ({deHoy.length})</BotonFiltro>
+          <BotonFiltro activo={filtro === "resueltos"} onClick={() => setFiltro("resueltos")}>Resueltos hoy ({resueltosHoy.length})</BotonFiltro>
+        </div>
         <div className="ml-auto"><Selector titulo="Orden">
           <option>Prioridad y plazo</option>
           <option>Antigüedad</option>
@@ -138,8 +142,8 @@ export default function H4BandejaTecnico() {
                 </span>
               </td>
               <td>{t.titulo}</td>
-              <td>{t.categoria?.nombre}</td>
-              <td>{t.ambiente?.nombre ?? "—"}</td>
+              <td className="text-muted">{t.categoria?.nombre}</td>
+              <td className="font-mono">{t.ambiente?.nombre ?? "—"}</td>
               <td>{t.solicitante?.nombre}</td>
               <td>
                 <EtiquetaPrioridad prioridad={t.prioridad} />

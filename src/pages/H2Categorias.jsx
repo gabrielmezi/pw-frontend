@@ -124,7 +124,7 @@ export default function H2Categorias() {
                 <div data-acciones className="flex items-center">
                   <Boton variante="terciario" onClick={() => navigate(`/h2/editar-categoria?id=${c.id}`)}>Editar</Boton>
                   {c.activa ? (
-                    <Boton variante="terciario" onClick={() => navigate(`/h2/desactivar-categoria?id=${c.id}`)}>Desactivar</Boton>
+                    <Boton variante="terciarioPeligro" onClick={() => navigate(`/h2/desactivar-categoria?id=${c.id}`)}>Desactivar</Boton>
                   ) : (
                     <Boton variante="terciario" onClick={() => activar(c.id)}>Activar</Boton>
                   )}

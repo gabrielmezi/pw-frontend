@@ -6,9 +6,13 @@ import TituloPagina from "../estilo/TituloPagina";
 import TecnicoLayout from "../components/TecnicoLayout";
 import { useAuth } from "../context/AuthContext";
 import { getHistorial, getTicket, getTickets } from "../services/api";
-import { esActivo, formatearDuracion, formatearFecha, formatearFechaHora, textoEstado } from "../services/utilidades";
+import { ESTADOS, codigoTicket, esActivo, formatearDuracion, formatearFecha, formatearFechaHora, textoEstado } from "../services/utilidades";
 
 const ROL_VISIBLE = { SOLICITANTE: "usuario", TECNICO: "técnico", ADMIN: "supervisor" };
+
+// Color del punto / barra de cada estado (mismo tono que su Etiqueta)
+const FONDO_TONO = { info: "bg-info", warning: "bg-warning", success: "bg-success", muted: "bg-muted" };
+const fondoEstado = (estado) => FONDO_TONO[ESTADOS[estado]?.tono] ?? "bg-primary";
 
 export default function H5HistorialCambios() {
   const [params] = useSearchParams();
@@ -74,45 +78,61 @@ export default function H5HistorialCambios() {
 
   return (
     <TecnicoLayout pagina="historial">
-      <TituloPagina
-        titulo="Historial de cambios"
-        descripcion={descripcion}
-      ></TituloPagina>
+      <p className="mb-2 text-xs text-muted">
+        Mi bandeja · <span className="font-mono text-ink">{codigoTicket(ticket)}</span> · Historial de cambios
+      </p>
+      <TituloPagina titulo="Historial de cambios" descripcion={descripcion}></TituloPagina>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2.6fr)_minmax(260px,1fr)]">
-        <div className="space-y-6">
-          <div className="border-l-2 border-border pl-6 [&_article]:relative [&_article]:mb-6 [&_article]:rounded-sm [&_article]:border [&_article]:border-border [&_article]:bg-white [&_article]:p-4 [&_article]:before:absolute [&_article]:before:-left-[33px] [&_article]:before:top-5 [&_article]:before:h-3 [&_article]:before:w-3 [&_article]:before:rounded-full [&_article]:before:border-2 [&_article]:before:border-primary [&_article]:before:bg-white [&_article]:before:content-['']">
-            {etapas.length === 0 && (
-              <article>
-                <h3 className="text-base font-semibold">Sin cambios registrados</h3>
-              </article>
-            )}
-            {etapas.map((e) => (
-              <article key={e.id}>
-                <h3 className="text-base font-semibold">
-                  {e.estadoNuevo === "ASIGNADO" && ticket.tecnico ? `Asignado a ${ticket.tecnico.nombre}` : textoEstado(e.estadoNuevo)}
-                </h3>
-                <p>
-                  {formatearFechaHora(e.fecha)} · {e.usuario.nombre}
-                  {e.idUsuario === ticket.idSolicitante ? ` (${ROL_VISIBLE.SOLICITANTE})` : e.idUsuario === ticket.idTecnico ? ` (${ROL_VISIBLE.TECNICO})` : ""}
-                  {e.estadoAnterior ? ` · desde ${textoEstado(e.estadoAnterior)}` : ` · prioridad inicial ${ticket.prioridad.toLowerCase()}`}
-                </p>
-                <p className="mt-2 text-xs text-muted">
-                  {e.duracion === null ? "" : e.actual ? `En este estado desde hace ${formatearDuracion(e.duracion)}` : `Permaneció ${formatearDuracion(e.duracion)} en este estado`}
-                </p>
-              </article>
-            ))}
-          </div>
-        </div>
+        <section className="rounded-sm border border-border bg-white p-6">
+          {etapas.length === 0 ? (
+            <p className="text-[13px] text-muted">Sin cambios registrados.</p>
+          ) : (
+            <ol className="relative space-y-6 text-[13px]">
+              {etapas.map((e, i) => (
+                <li key={e.id} className="relative pl-7">
+                  {/* Línea vertical que une los puntos */}
+                  {i < etapas.length - 1 && <span aria-hidden="true" className="absolute left-[5px] top-4 -bottom-6 w-px bg-border" />}
+                  <span aria-hidden="true" className={`absolute left-0 top-1 h-[11px] w-[11px] rounded-full ${fondoEstado(e.estadoNuevo)}`} />
+                  <h3 className="font-medium text-ink">
+                    {e.estadoNuevo === "ASIGNADO" && ticket.tecnico ? `Asignado a ${ticket.tecnico.nombre}` : textoEstado(e.estadoNuevo)}
+                  </h3>
+                  <p className="text-xs text-muted">
+                    {formatearFechaHora(e.fecha)} · {e.usuario.nombre}
+                    {e.idUsuario === ticket.idSolicitante ? ` (${ROL_VISIBLE.SOLICITANTE})` : e.idUsuario === ticket.idTecnico ? ` (${ROL_VISIBLE.TECNICO})` : ""}
+                    {e.estadoAnterior ? ` · desde ${textoEstado(e.estadoAnterior)}` : ` · prioridad inicial ${ticket.prioridad.toLowerCase()}`}
+                  </p>
+                  {e.duracion !== null && (
+                    <p className="text-xs text-muted">
+                      {e.actual ? `En este estado desde hace ${formatearDuracion(e.duracion)}` : `Permaneció ${formatearDuracion(e.duracion)} en este estado`}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
         <aside className="space-y-6">
           <Tarjeta titulo="Tiempo por etapa">
-            {Object.entries(porEstado).map(([estado, ms]) => (
-              <p key={estado}>
-                {textoEstado(estado)} <strong>{formatearDuracion(ms)}</strong>
-              </p>
-            ))}
+            {total === 0 ? (
+              <p className="text-[13px] text-muted">Aún no hay tiempos registrados.</p>
+            ) : (
+              <ul className="space-y-3 text-[13px]">
+                {Object.entries(porEstado).map(([estado, ms]) => (
+                  <li key={estado} className="space-y-1">
+                    <div className="flex justify-between gap-3">
+                      <span>{textoEstado(estado)}</span>
+                      <span className="text-muted">{formatearDuracion(ms)}</span>
+                    </div>
+                    <div className="h-1.5 rounded-full bg-background">
+                      <div className={`h-1.5 rounded-full ${fondoEstado(estado)}`} style={{ width: `${Math.max(3, Math.round((ms / total) * 100))}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Tarjeta>
           {mayor && total > 0 && (
-            <Aviso tono="info">
+            <Aviso tono="warning">
               El {Math.round((mayor[1] / total) * 100)} % del tiempo el ticket estuvo en estado {textoEstado(mayor[0]).toLowerCase()}.
             </Aviso>
           )}

@@ -86,19 +86,19 @@ export default function H1Inicio() {
         </div>
       )}
       <div className="mt-6 grid gap-4 md:grid-cols-4">
-        <div id="categorias-servicio"><Tarjeta titulo="Qué se reporta">
+        <div id="categorias-servicio" className="h-full rounded-sm border-t-2 border-primary [&>section]:h-full [&>section]:border-t-0 [&>section]:space-y-2 [&>section]:p-4 [&_h2]:text-base [&_p]:text-[13px] [&_p]:text-muted"><Tarjeta titulo="Qué se reporta">
           <p>
             Audiovisuales, climatización, redes, mobiliario, eléctrico, limpieza
             y cerraduras.
           </p>
         </Tarjeta></div>
-        <div id="como-se-prioriza"><Tarjeta titulo="Cómo se prioriza">
+        <div id="como-se-prioriza" className="h-full rounded-sm border-t-2 border-primary [&>section]:h-full [&>section]:border-t-0 [&>section]:space-y-2 [&>section]:p-4 [&_h2]:text-base [&_p]:text-[13px] [&_p]:text-muted"><Tarjeta titulo="Cómo se prioriza">
           <p>
             Crítica, alta, media y baja según el impacto en clases y en la
             seguridad.
           </p>
         </Tarjeta></div>
-        <div id="tiempos-atencion"><Tarjeta titulo="Tiempo de atención">
+        <div id="tiempos-atencion" className="h-full rounded-sm border-t-2 border-primary [&>section]:h-full [&>section]:border-t-0 [&>section]:space-y-2 [&>section]:p-4 [&_h2]:text-base [&_p]:text-[13px] [&_p]:text-muted"><Tarjeta titulo="Tiempo de atención">
           <p>Crítica 2 h · alta 8 h · media 24 h · baja 72 h hábiles.</p>
         </Tarjeta></div>
         <Aviso tono="info">

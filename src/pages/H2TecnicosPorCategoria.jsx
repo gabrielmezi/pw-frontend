@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import Aviso from "../estilo/Aviso";
 import NotaInformativa from "../estilo/NotaInformativa";
 import Tabla from "../estilo/Tabla";
-import Tarjeta from "../estilo/Tarjeta";
 import TituloPagina from "../estilo/TituloPagina";
 import SupervisorLayout from "../components/SupervisorLayout";
 import { getCategoria, getCategorias, getTickets, getUsuarios } from "../services/api";
@@ -58,7 +57,7 @@ export default function H2TecnicosPorCategoria() {
             <th scope="col">ESPECIALIDAD DECLARADA</th>
             <th scope="col">CARGA ACTUAL</th>
             {categorias.map((c) => (
-              <th key={c.id} scope="col" className="text-center">{c.nombre.toUpperCase()}</th>
+              <th key={c.id} scope="col" className="border-l border-border text-center">{c.nombre.toUpperCase()}</th>
             ))}
           </tr>
         </thead>
@@ -77,13 +76,12 @@ export default function H2TecnicosPorCategoria() {
               </td>
               <td className="whitespace-nowrap font-medium">{cargaDe(tec.id)} {cargaDe(tec.id) === 1 ? "ticket" : "tickets"}</td>
               {categorias.map((c) => (
-                <td key={c.id} className="text-center">
-                  {habilitado(c, tec.id) ? (
-                    <span className="inline-flex h-7 w-10 items-center justify-center rounded-sm bg-primary-soft font-semibold text-primary" aria-label="Habilitado">✓</span>
-                  ) : (
-                    <span className="text-muted" aria-label="No habilitado">—</span>
-                  )}
-                </td>
+                // Celda habilitada: fondo azul suave con ✓; si no, vacía
+                habilitado(c, tec.id) ? (
+                  <td key={c.id} className="border-l border-border bg-primary-soft text-center font-semibold text-primary" aria-label="Habilitado">✓</td>
+                ) : (
+                  <td key={c.id} className="border-l border-border" aria-label="No habilitado"></td>
+                )
               ))}
             </tr>
           ))}
@@ -98,11 +96,9 @@ export default function H2TecnicosPorCategoria() {
             </p>
           </NotaInformativa>
         )}
-        <Tarjeta>
-          <p className="text-[13px] text-muted">
-            Carga actual = tickets asignados que siguen en curso: abierto, en cola, asignado o en atención.
-          </p>
-        </Tarjeta>
+        <p className="rounded-sm border border-border bg-white px-4 py-4 text-[13px] text-muted">
+          Carga actual = tickets asignados que siguen en curso: abierto, en cola, asignado o en atención.
+        </p>
       </div>
     </SupervisorLayout>
   );

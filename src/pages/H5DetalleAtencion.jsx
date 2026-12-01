@@ -10,7 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import { crearComentario, getTicket, getTickets } from "../services/api";
 import {
   PREFIJO_NOTA_INTERNA, antiguedad, codigoTicket, esActivo, esNotaInterna, formatearFecha,
-  formatearFechaHora, formatearHora, leerCampo, textoComentario, textoEstado,
+  formatearFechaHora, formatearHora, iniciales, leerCampo, textoComentario, textoEstado, textoPlazo,
 } from "../services/utilidades";
 
 export default function H5DetalleAtencion() {
@@ -89,11 +89,13 @@ export default function H5DetalleAtencion() {
     );
   }
 
+  // Rol visible y color del avatar de cada autor (mismo criterio que el detalle del usuario)
   function rolDe(idUsuario) {
-    if (idUsuario === ticket.idSolicitante) return "Usuario";
-    if (idUsuario === ticket.idTecnico) return "Técnico";
-    return "Supervisor";
+    if (idUsuario === ticket.idSolicitante) return { texto: "Usuario", color: "bg-accent" };
+    if (idUsuario === ticket.idTecnico) return { texto: "Técnico", color: "bg-primary" };
+    return { texto: "Supervisor", color: "bg-primary-dark" };
   }
+  const plazo = textoPlazo(ticket);
   const codigo = codigoTicket(ticket);
   const finalizado = !esActivo(ticket);
   const abiertosAmbiente = delAmbiente.filter(esActivo).length;
@@ -110,8 +112,8 @@ export default function H5DetalleAtencion() {
             <h1 className="text-[28px] leading-8 font-semibold font-mono text-primary">{codigo}</h1>
             <EtiquetaPrioridad prioridad={ticket.prioridad} />
             <EtiquetaEstado estado={ticket.estado} />
-            <span className="text-xs text-danger font-semibold">
-              {finalizado ? `Finalizado el ${formatearFecha(ticket.fechaCierre)}` : `Registrado hace ${antiguedad(ticket.fechaCreacion)}`}
+            <span className={`text-xs ${finalizado ? "text-muted" : plazo.vencido ? "text-danger" : "text-danger/80"}`}>
+              {finalizado ? `Finalizado el ${formatearFecha(ticket.fechaCierre)}` : plazo.texto}
             </span>
           </div>
             <p className="mt-2 font-semibold">{ticket.titulo} · {ticket.categoria.nombre}</p>
@@ -124,68 +126,70 @@ export default function H5DetalleAtencion() {
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2.6fr)_minmax(260px,1fr)]">
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold mb-6">Bitácora · {ticket.comentarios.length + 1} entradas</h2>
-          <div className="border-l-2 border-border pl-6 [&_article]:relative [&_article]:mb-6 [&_article]:rounded-sm [&_article]:border [&_article]:border-border [&_article]:bg-white [&_article]:p-4 [&_article]:before:absolute [&_article]:before:-left-[33px] [&_article]:before:top-5 [&_article]:before:h-3 [&_article]:before:w-3 [&_article]:before:rounded-full [&_article]:before:border-2 [&_article]:before:border-primary [&_article]:before:bg-white [&_article]:before:content-['']">
-            {/* Primera entrada: la descripción con la que se registró el ticket */}
-            <article>
-              <h3 className="text-base font-semibold">{ticket.solicitante.nombre}</h3>
-              <p className="mb-3 text-xs text-muted">
-                Usuario · {formatearFechaHora(ticket.fechaCreacion)} · COMENTARIO PÚBLICO
-              </p>
-              <p>{ticket.descripcion}</p>
-            </article>
-            {ticket.comentarios.map((c) =>
-              esNotaInterna(c) ? (
-                <article key={c.id} className="bg-[#FBF3E2]!">
-                  <h3 className="text-base font-semibold">{c.usuario.nombre}</h3>
-                  <p className="mb-3 text-xs text-warning">
-                    {rolDe(c.idUsuario)} · {formatearFechaHora(c.fecha)} · NOTA INTERNA · NO VISIBLE PARA EL
-                    USUARIO
-                  </p>
-                  <p>{textoComentario(c)}</p>
-                </article>
-              ) : (
-                <article key={c.id}>
-                  <h3 className="text-base font-semibold">{c.usuario.nombre}</h3>
-                  <p className="mb-3 text-xs text-muted">
-                    {rolDe(c.idUsuario)} · {formatearFechaHora(c.fecha)} · COMENTARIO PÚBLICO
-                  </p>
-                  <p>{c.texto}</p>
-                </article>
-              )
-            )}
-          </div>
-          <div ref={caja}>
-          <Tarjeta titulo="Nueva entrada de bitácora">
-            <div data-acciones className="flex flex-wrap items-center gap-3">
-              <Boton variante={interna ? "secundario" : "primario"} onClick={() => setInterna(false)}>Comentario público</Boton>
-              <Boton variante={interna ? "primario" : "secundario"} onClick={() => setInterna(true)}>Nota interna</Boton>
+          <Tarjeta titulo={`Bitácora · ${ticket.comentarios.length + 1} entradas`}>
+            <div className="space-y-3 text-[13px]">
+              {/* Primera entrada: la descripción con la que se registró el ticket */}
+              <EntradaBitacora
+                autor={ticket.solicitante.nombre}
+                rol={rolDe(ticket.idSolicitante)}
+                fecha={ticket.fechaCreacion}
+                texto={ticket.descripcion}
+              />
+              {ticket.comentarios.map((c) => (
+                <EntradaBitacora
+                  key={c.id}
+                  autor={c.usuario.nombre}
+                  rol={rolDe(c.idUsuario)}
+                  fecha={c.fecha}
+                  texto={esNotaInterna(c) ? textoComentario(c) : c.texto}
+                  interna={esNotaInterna(c)}
+                />
+              ))}
             </div>
-            {interna ? (
-              <Aviso tono="warning">
-                Estás escribiendo una nota interna: solo la ve el equipo técnico y
-                el supervisor.
-              </Aviso>
-            ) : (
-              <Aviso tono="info">
-                Estás escribiendo un comentario público: el usuario lo verá en el detalle de su ticket.
-              </Aviso>
-            )}
-            <AreaTexto
-              key={`${versionCaja}-${interna}`}
-              titulo={tituloCaja}
-              valor=""
-              placeholder={interna ? "Diagnóstico, repuestos, coordinación interna…" : "Mensaje para el usuario…"}
-              ayuda=""
-            />
-            {errorEntrada && <Aviso tono="danger">{errorEntrada}</Aviso>}
-            <div data-acciones className="flex flex-wrap items-center gap-3">
-              <Boton variante="primario" disabled={enviando} onClick={guardarEntrada}>
+            {/* Nueva entrada: el recuadro toma el color de la nota interna cuando corresponde */}
+            <div
+              ref={caja}
+              className={`space-y-3 rounded-sm border p-4 ${interna ? "border-warning bg-[#FBF3E2]" : "border-border bg-white"}`}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setInterna(false)}
+                  className={`min-h-8 rounded-sm border px-3 text-xs font-medium ${interna ? "border-border bg-white text-muted hover:bg-gray-100" : "border-primary bg-primary text-white"}`}
+                >
+                  Comentario público
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInterna(true)}
+                  className={`min-h-8 rounded-sm border px-3 text-xs font-medium ${interna ? "border-warning bg-warning text-white" : "border-border bg-white text-muted hover:bg-gray-100"}`}
+                >
+                  Nota interna
+                </button>
+                <span className={`text-xs ${interna ? "text-warning" : "text-muted"}`}>
+                  {interna
+                    ? "Estás escribiendo una nota interna: solo la ve el equipo técnico y el supervisor."
+                    : "Estás escribiendo un comentario público: el usuario lo verá en el detalle de su ticket."}
+                </span>
+              </div>
+              <AreaTexto
+                key={`${versionCaja}-${interna}`}
+                titulo={tituloCaja}
+                valor=""
+                placeholder={interna ? "Diagnóstico, repuestos, coordinación interna…" : "Mensaje para el usuario…"}
+                ayuda=""
+              />
+              {errorEntrada && <Aviso tono="danger">{errorEntrada}</Aviso>}
+              <button
+                type="button"
+                disabled={enviando}
+                onClick={guardarEntrada}
+                className={`inline-flex min-h-10 items-center rounded-sm border px-4 text-[13px] font-medium text-white transition-colors disabled:opacity-60 ${interna ? "border-warning bg-warning hover:bg-[#9a6519]" : "border-primary bg-primary hover:bg-primary-dark"}`}
+              >
                 {enviando ? "Guardando…" : interna ? "Guardar nota interna" : "Publicar comentario"}
-              </Boton>
+              </button>
             </div>
           </Tarjeta>
-          </div>
         </div>
         <aside className="space-y-6">
           <Tarjeta titulo="Datos del reporte">
@@ -233,5 +237,24 @@ export default function H5DetalleAtencion() {
         </aside>
       </div>
     </TecnicoLayout>
+  );
+}
+
+// Entrada de la bitácora: avatar con iniciales, autor, rol · fecha y la etiqueta de visibilidad
+function EntradaBitacora({ autor, rol, fecha, texto, interna = false }) {
+  return (
+    <article className={`rounded-sm border p-4 ${interna ? "border-warning bg-[#FBF3E2]" : "border-border bg-white"}`}>
+      <header className="mb-2 flex flex-wrap items-center gap-2">
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-sm ${rol.color} text-[11px] font-semibold text-white`}>
+          {iniciales(autor)}
+        </span>
+        <h3 className="font-medium">{autor}</h3>
+        <p className="text-xs text-muted">{rol.texto} · {formatearFechaHora(fecha)}</p>
+        <span className={`ml-auto text-[10px] font-medium tracking-wide ${interna ? "text-warning" : "text-info"}`}>
+          {interna ? "NOTA INTERNA · NO VISIBLE PARA EL USUARIO" : "COMENTARIO PÚBLICO"}
+        </span>
+      </header>
+      <p>{texto}</p>
+    </article>
   );
 }

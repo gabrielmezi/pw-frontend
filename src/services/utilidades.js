@@ -125,6 +125,14 @@ export function formatearDuracion(ms) {
   return `${dias} d ${horas % 24} h`
 }
 
+// Plazo de atención de un ticket en curso: "Vence en 1 h 42 min" o "Vencido hace 20 min"
+export function textoPlazo(ticket) {
+  const restante = limiteAtencion(ticket).getTime() - Date.now()
+  return restante >= 0
+    ? { texto: `Vence en ${formatearDuracion(restante)}`, vencido: false }
+    : { texto: `Vencido hace ${formatearDuracion(-restante)}`, vencido: true }
+}
+
 // Tiempo transcurrido desde una fecha hasta ahora
 export function antiguedad(iso) {
   return formatearDuracion(Date.now() - new Date(iso).getTime())

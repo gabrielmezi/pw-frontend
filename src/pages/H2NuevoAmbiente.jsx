@@ -34,14 +34,14 @@ export default function H2NuevoAmbiente() {
 
   return (
     <Modal volverTo="/h2/ambientes" titulo="Nuevo ambiente">
-      <div className="space-y-5">
+      <div className="grid gap-5 sm:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
           <span>NOMBRE</span>
-          <input className={claseCampo} placeholder="A-201" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+          <input className={`${claseCampo} font-mono font-medium`} placeholder="H-212" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
         </label>
         <label className="flex min-w-0 flex-col gap-2 text-[12px] text-muted">
           <span>UBICACIÓN</span>
-          <input className={claseCampo} placeholder="Pabellón A · 2.º piso" type="text" value={ubicacion} onChange={(e) => setUbicacion(e.target.value)} />
+          <input className={claseCampo} placeholder="H · piso 2" type="text" value={ubicacion} onChange={(e) => setUbicacion(e.target.value)} />
         </label>
       </div>
       {error && <Aviso tono="danger">{error}</Aviso>}

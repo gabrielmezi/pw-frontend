@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import Boton from "../estilo/Boton";
+import Aviso from "../estilo/Aviso";
 import UsuarioLayout from "../components/UsuarioLayout";
+import { EtiquetaEstado } from "../components/EtiquetasTicket";
 import { getTicket } from "../services/api";
 import { codigoTicket, formatearFecha } from "../services/utilidades";
 
@@ -32,38 +35,42 @@ export default function H3TicketCerrado() {
 
   return (
     <UsuarioLayout pagina="mis-tickets">
-      <section className="min-h-[502px] w-full max-w-[380px] border border-border bg-white p-5">
-          <h1 className="mb-3 text-sm font-medium text-muted">
-            TICKET CERRADO
-          </h1>
-          {error && <p className="text-danger">{error}</p>}
-          {!ticket && !error && <p className="text-muted">Cargando ticket…</p>}
+      {/* Mensaje de ticket cerrado (mockup 3.4): tarjeta compacta centrada */}
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <section className="w-full max-w-md space-y-4 rounded-sm border border-border bg-white p-6">
+          <h1 className="text-[11px] font-medium tracking-wide text-muted">TICKET CERRADO</h1>
+          {error && <Aviso tono="danger">{error}</Aviso>}
+          {!ticket && !error && <p className="text-[13px] text-muted">Cargando ticket…</p>}
           {ticket && (
             <>
-          <div className="mb-3 flex flex-wrap items-center gap-3">
-            <h2 className="font-mono text-lg font-medium text-primary">{codigoTicket(ticket)}</h2>
-            {ticket.estado === "CERRADO" && (
-              <span className="rounded-sm border border-success bg-[#E8F2EB] px-2 py-0.5 text-base text-success">Cerrado</span>
-            )}
-          </div>
-          {ticket.estado === "CERRADO" ? (
-            <div className="mb-2.5 rounded-sm border border-success bg-[#E8F2EB] px-4 py-3 text-lg leading-[25px] text-success">
-              Resuelto el {formatearFecha(ticket.fechaCierre)}{ticket.tecnico ? ` por ${ticket.tecnico.nombre}` : ""}.
-              {solucion ? ` Solución: ${solucion}` : ""}
-            </div>
-          ) : (
-            <p className="mb-2.5 text-muted">Este ticket no está cerrado.</p>
-          )}
-          {ticket.estado === "CERRADO" && (
-            <div className="grid">
-              <button type="button" onClick={() => navigate(`/h3/reabrir-ticket?id=${ticket.id}`)} className="enabled:hover:bg-red-50 rounded-sm border border-danger bg-white px-4 py-2 text-left text-lg font-medium leading-[25px] text-danger transition">
-                Reabrir<br />ticket
-              </button>
-            </div>
-          )}
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="font-mono text-lg font-medium text-primary">{codigoTicket(ticket)}</h2>
+                <EtiquetaEstado estado={ticket.estado} />
+              </div>
+              {ticket.estado === "CERRADO" ? (
+                <Aviso tono="success">
+                  Resuelto el {formatearFecha(ticket.fechaCierre)}{ticket.tecnico ? ` por ${ticket.tecnico.nombre}` : ""}.
+                  {solucion ? ` Solución: ${solucion}` : ""}
+                </Aviso>
+              ) : (
+                <p className="text-[13px] text-muted">Este ticket no está cerrado.</p>
+              )}
+              <div data-acciones className="flex flex-wrap items-center gap-3">
+                {ticket.estado === "CERRADO" && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/h3/reabrir-ticket?id=${ticket.id}`)}
+                    className="inline-flex min-h-10 items-center rounded-sm border border-danger bg-white px-4 text-[13px] font-medium text-danger transition-colors hover:bg-red-50"
+                  >
+                    Reabrir ticket
+                  </button>
+                )}
+                <Boton variante="terciario" onClick={() => navigate(`/h3/detalle-ticket?id=${ticket.id}`)}>Ver detalle</Boton>
+              </div>
             </>
           )}
-      </section>
+        </section>
+      </div>
     </UsuarioLayout>
   );
 }

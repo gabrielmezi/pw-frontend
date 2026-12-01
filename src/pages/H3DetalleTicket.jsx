@@ -9,7 +9,7 @@ import { EtiquetaEstado, EtiquetaPrioridad } from "../components/EtiquetasTicket
 import { useAuth } from "../context/AuthContext";
 import { crearComentario, getHistorial, getTicket } from "../services/api";
 import {
-  codigoTicket, esActivo, esNotaInterna, formatearFechaHora, iniciales, leerCampo, textoEstado,
+  codigoTicket, esActivo, esNotaInterna, formatearFechaHora, formatearHora, iniciales, leerCampo, limiteAtencion, textoEstado,
 } from "../services/utilidades";
 
 const TITULO_COMENTARIO = "AGREGAR INFORMACIÓN";
@@ -95,16 +95,16 @@ export default function H3DetalleTicket() {
       </p>
       <header className="mb-5">
         <div className="flex flex-wrap items-center gap-4">
-          <h1 className="font-mono text-2xl font-semibold text-primary">{codigo}</h1>
+          <h1 className="font-mono text-[28px] leading-8 font-semibold text-primary">{codigo}</h1>
           <EtiquetaPrioridad prioridad={ticket.prioridad} />
           <EtiquetaEstado estado={ticket.estado} />
-          <div className="ml-auto">
+          <div data-acciones className="ml-auto flex flex-wrap items-center gap-3">
             <Boton onClick={() => caja.current?.scrollIntoView({ behavior: "smooth" })} variante="secundario">Agregar información</Boton>
             {esDueno && esActivo(ticket) && (
-              <> <Boton onClick={() => navigate(`/h3/cancelar-ticket?id=${ticket.id}`)} variante="peligro">Cancelar ticket</Boton></>
+              <Boton onClick={() => navigate(`/h3/cancelar-ticket?id=${ticket.id}`)} variante="peligro">Cancelar ticket</Boton>
             )}
             {esDueno && ticket.estado === "CERRADO" && (
-              <> <Boton onClick={() => navigate(`/h3/reabrir-ticket?id=${ticket.id}`)} variante="peligro">Reabrir ticket</Boton></>
+              <Boton onClick={() => navigate(`/h3/reabrir-ticket?id=${ticket.id}`)} variante="peligro">Reabrir ticket</Boton>
             )}
           </div>
         </div>
@@ -178,7 +178,7 @@ export default function H3DetalleTicket() {
               </div>
               <div className="flex justify-between gap-3 pt-2">
                 <dt className="shrink-0 text-muted">{ticket.fechaCierre ? "Cerrado" : "Atención esperada"}</dt>
-                <dd className="text-right">{ticket.fechaCierre ? formatearFechaHora(ticket.fechaCierre) : "Pendiente"}</dd>
+                <dd className="text-right">{ticket.fechaCierre ? formatearFechaHora(ticket.fechaCierre) : `Antes de ${formatearHora(limiteAtencion(ticket))}`}</dd>
               </div>
             </dl>
           </Tarjeta>
