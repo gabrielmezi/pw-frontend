@@ -26,5 +26,33 @@ dist-ssr
 *.sw?
 .tmp-tools/
 
-# Archivos
-./indicaciones
+# Material del curso (enunciado y mockups): no va en el repo
+# (el patrón "./indicaciones" no funcionaba: en .gitignore no se usa "./")
+/indicaciones/
+
+# Variables de entorno: solo se sube .env.production (contiene únicamente la URL
+# pública del API, que igual queda dentro del build) y un .env.example si se crea
+.env.*
+!.env.production
+!.env.example
+
+# Claves, certificados y credenciales
+*.pem
+*.key
+*.p12
+*.crt
+credentials*.json
+*secret*
+
+# Configuración local de Claude Code
+.claude/
+CLAUDE.local.md
+
+# Cachés y reportes de herramientas
+.eslintcache
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Sistema operativo
+Thumbs.db
